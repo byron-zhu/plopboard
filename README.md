@@ -42,8 +42,9 @@ A website cannot see the chats on your computer, so the list of your Claude and 
 For Macs with Apple silicon and macOS 13.5 or later. Nothing else to install.
 
 1. Download the zip from [Releases](https://github.com/byron-zhu/plopboard/releases/latest) and open it.
-2. Double-click **Plopboard**. Apple has not notarized this build yet, so macOS blocks it the first time. Go to **System Settings > Privacy & Security** and choose **Open Anyway**.
-3. Your board opens in your browser. To stop it, quit Plopboard from the Dock.
+2. Double-click **Plopboard**. The first time, macOS says it could not verify the app, because Apple has not notarized this build yet. Click **Done**, not **Move to Trash**.
+3. Open **System Settings > Privacy & Security**, scroll down to **Security**, and click **Open Anyway** next to Plopboard. Confirm with your password or Touch ID.
+4. Your board opens in your browser. From then on, a double-click is enough. To stop it, quit Plopboard from the Dock.
 
 ### From the source
 

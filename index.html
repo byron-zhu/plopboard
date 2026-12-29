@@ -200,7 +200,7 @@ nav em{font-style:normal;font-weight:500;margin-left:5px;color:var(--soft);font-
 .put{margin:-14px -12px 18px}.put .row.off .tx span{display:flex;flex-wrap:wrap;gap:0 14px}.put .row.off .tx b{font-weight:500}.put .row.off .plop-dot{height:58px}
 @media(prefers-reduced-motion:no-preference){#mic.on i{animation:ring 1.8s ease-out infinite}#mic.hear .wv s{animation:wave .42s ease-in-out infinite alternate}.wv s:nth-child(2){animation-duration:.31s!important}.wv s:nth-child(3){animation-duration:.5s!important}.wv s:nth-child(4){animation-duration:.36s!important}.wv s:nth-child(5){animation-duration:.46s!important}#mic.hear .mo{animation:chat .17s ease-in-out infinite alternate}@keyframes wave{from{scale:1 .2}to{scale:1 .95}}@keyframes chat{from{scale:1 .45}to{scale:1.15 1.35}}#mic.busy .pal{animation:nod .9s ease-in-out infinite alternate}@keyframes ring{from{opacity:.45;scale:1}to{opacity:0;scale:1.5}}@keyframes nod{from{rotate:-7deg}to{rotate:7deg}}}
 @media(prefers-reduced-motion:reduce){#mic.on i{opacity:.3;scale:1.15}#mic.hear .wv s{scale:1 .6}}
-.now .chat+.chat{margin-top:8px}
+.now .chat+.chat{margin-top:8px}.chat.tie{justify-self:start;background:none;padding:0 14px 0 0;color:var(--go);font-weight:600}.chat[hidden],.pick[hidden]{display:none}
 @media(max-width:899px){nav{width:min(400px,calc(100vw - 24px));grid-template-columns:repeat(5,1fr)}}
 @media(min-width:900px){.row.conv .plop-dot{width:68px}}
 .row>.plop-dot,.row>.ck{position:relative;inset:auto;float:none;grid-area:1/1;background:none}.row>.tx{grid-area:1/2}.row>.go{grid-area:1/3}
@@ -336,6 +336,7 @@ const bits=(...a)=>a.filter(Boolean).map(x=>`<i>${x}</i>`).join('');
 
 /* Conversations: open the exact one in its app, or copy the command that resumes it in a terminal. */
 const PHONE=/iPhone|iPad|Android/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+const LINK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1"/></svg>';
 const BUB='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5H7.500A3.500 3.500 0 0 0 4 8.500v8A3.500 3.500 0 0 0 7.500 20h8a3.500 3.500 0 0 0 3.500-3.500V12M15 4h5v5M20 4l-5.500 5.500"/><path class="sp" d="M10.500 9.800c.4 2.200 1.300 3.100 3.500 3.500-2.200.4-3.100 1.300-3.500 3.500-.4-2.200-1.300-3.100-3.500-3.500 2.200-.4 3.100-1.300 3.500-3.500Z"/></svg>',COPY='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.500" y="8.500" width="11.500" height="11.500" rx="3"/><path d="M15.500 5.500A2.500 2.500 0 0 0 13 4H6.500A2.500 2.500 0 0 0 4 6.500V13a2.500 2.500 0 0 0 1.500 2.500"/></svg>',PLUS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>';
 const safe=u=>/^(claude:\/\/claude\.ai\/epitaxy\/local_[\w-]+|codex:\/\/threads\/[\w-]+|https:\/\/\S+)$/.test(u||'')?u:'';
 const fresh=c=>{const n=convs.find(x=>x.key===c.key);return n?{...c,...n}:c};
@@ -593,7 +594,7 @@ function today(S){
   const t=L[0],go=S.days.flatMap(x=>x.L),lo={5:0,15:5,30:15,60:30}[f.fit];
   // The time you have, right under the characters. Pick one and the card shows tasks that size instead.
   const fits=f.fit?go.filter(x=>est(x)>lo&&(f.fit===60||est(x)<=f.fit)&&!(pd(x.pin)&&x.pin>S.T)).slice(0,5):[];
-  const body=f.fit?list(fits,x=>row(x))||'<p class="none">Nothing that size. Try another one.</p>':t?`<div class="top">Do this first<span>${dur(est(t))}</span></div><h3>${esc(t.title)}</h3>${t.note?`<p>${esc(t.note)}</p>`:''}<p class="meta">${bits(esc(t.line),dueText(t))}</p>${links(t).slice(0,2).map(pill).join('')}<div class="btns"><button class="pri" data-ok="${esc(t.id)}">Done</button><button class="sec" data-late="${esc(t.id)}">Tomorrow</button><button class="sec" data-id="${esc(t.id)}">Details</button></div>`:'';
+  const body=f.fit?list(fits,x=>row(x))||'<p class="none">Nothing that size. Try another one.</p>':t?`<div class="top">Do this first<span>${dur(est(t))}</span></div><h3>${esc(t.title)}</h3>${t.note?`<p>${esc(t.note)}</p>`:''}<p class="meta">${bits(esc(t.line),dueText(t))}</p>${links(t).slice(0,2).map(pill).join('')||`<button type="button" class="chat tie" data-tie="${esc(t.id)}">${LINK}<span>Link a chat</span></button>`}<div class="btns"><button class="pri" data-ok="${esc(t.id)}">Done</button><button class="sec" data-late="${esc(t.id)}">Tomorrow</button><button class="sec" data-id="${esc(t.id)}">Details</button></div>`:'';
   $('now').innerHTML=go.length?`<div class="card now" style="--c:${t?tint(t):'var(--line)'}"><div class="fit"><span>Time</span><div class="seg" id="fit" role="group" aria-label="Pick by time"></div></div>${body}</div>`:'';
   if(go.length)seg($('fit'),[[0,'Any'],[5,'5 min'],[15,'15 min'],[30,'30 min'],[60,'1 h+']],f.fit,'fit');
   $('next').innerHTML=L.length>1&&!f.fit?`<h2>Up next</h2>${list(L.slice(1),x=>row(x),'card')}`:'';
@@ -668,26 +669,27 @@ function card(key){
   $('no').onclick=()=>$('dlg').close();$('form').onsubmit=e=>e.preventDefault();
   if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;
 }
-function open(id,seed={}){
+function open(id,seed={},tie=false){
   hush();
   const isNew=!id,t=isNew?{status:'todo',min:15,tier:2,...seed}:tasks.find(x=>x.id===id);if(!t)return;cur=id||null;
   let L=(t.links||[]).slice();const live=t.status==='todo';
   const when=isNew?`<label>When<select id="e-when">${opt([['any','Fit it in for me'],['today','Today'],['tomorrow','From tomorrow'],['week','Next week'],['later','Someday']],'any')}</select></label>`:`<label>Priority<select id="e-tier">${opt(TIER,tier(t))}</select></label>`;
   const main=`<label>${isNew?'What needs doing?':'Task'}<input id="e-title" maxlength="140" value="${esc(t.title)}" autocomplete="off"></label><div class="two"><label>Time<select id="e-min">${minOpt(t)}</select></label>${when}</div>`;
-  const chat=`<div class="pick"><label>Link a chat<input id="e-chat" type="search" placeholder="Search your Claude and Codex chats, or paste a link" autocomplete="off"></label><ul id="cl"></ul></div>`;
+  const chat=`${isNew?'':`<button type="button" class="chat tie" id="tie">${LINK}<span></span></button>`}<div class="pick" id="pick" ${isNew?'':'hidden'}><label>Link a chat<input id="e-chat" type="search" placeholder="${convs.length?'Search chats or paste a link':'Paste a chat link'}" autocomplete="off"></label><ul id="cl"></ul></div>`;
   const more=`<div class="two"><label>Project<input id="e-line" list="ll" maxlength="40" value="${esc(t.line)}" autocomplete="off"></label><label>Due date<input id="e-due" type="date" value="${esc(t.due)}"></label></div><datalist id="ll">${lines().map(l=>`<option value="${esc(l)}">`).join('')}</datalist>${isNew?`<label>Priority<select id="e-tier">${opt(TIER,tier(t))}</select></label>`:''}<label>Notes<textarea id="e-note">${esc(t.note)}</textarea></label>`;
   const bar=`<div class="save"><button type="submit" class="pri" id="ok">${isNew?'Add task':'Save changes'}</button>${isNew?'':'<button type="button" id="del">Delete</button>'}</div>`;
   const info=isNew?[]:[['Notes',t.note],['Due',pd(t.due)?near(t.due):''],['Project',t.line],['Done',t.status==='done'?String(t.doneAt||'').slice(0,16):'']].filter(x=>x[1]);
   $('form').innerHTML=`<header><h3 id="dt">${isNew?'Add a task':esc(t.title)}</h3><button type="button" id="no" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>`+(isNew?`${main}<div class="chats" id="lk"></div>${chat}<details class="edit"><summary>Add details</summary><div>${more}</div></details>${bar}`
-    :`<div class="quick">${live?`<button type="button" class="pri" data-ok="${esc(id)}">Done</button>${nowIds.has(id)?'':`<button type="button" class="sec" data-go="today" data-for="${esc(id)}">Today</button>`}<button type="button" class="sec" data-go="tomorrow" data-for="${esc(id)}">Tomorrow</button><button type="button" class="sec" data-go="week" data-for="${esc(id)}">Next week</button>`:`<button type="button" class="pri" data-go="any" data-for="${esc(id)}">${t.status==='done'?'Do it again':'Put on the board'}</button>`}</div><div class="chats" id="lk"></div><dl class="dl">${info.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><details class="edit" ${L.length?'':'data-link'}><summary>Edit or link a chat</summary><div>${chat}${main}${more}${bar}</div></details>`);
-  const showLinks=()=>$('lk').innerHTML=links({links:L}).map(c=>`<div class="lkd">${pill(c)}<button type="button" class="x" data-un="${esc(c.key)}" aria-label="Unlink ${esc(c.name)}"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>`).join('');
+    :`<div class="quick">${live?`<button type="button" class="pri" data-ok="${esc(id)}">Done</button>${nowIds.has(id)?'':`<button type="button" class="sec" data-go="today" data-for="${esc(id)}">Today</button>`}<button type="button" class="sec" data-go="tomorrow" data-for="${esc(id)}">Tomorrow</button><button type="button" class="sec" data-go="week" data-for="${esc(id)}">Next week</button>`:`<button type="button" class="pri" data-go="any" data-for="${esc(id)}">${t.status==='done'?'Do it again':'Put on the board'}</button>`}</div><div class="chats" id="lk"></div>${chat}<dl class="dl">${info.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><details class="edit"><summary>Edit</summary><div>${main}${more}${bar}</div></details>`);
+  const showLinks=()=>{if($('tie'))$('tie').querySelector('span').textContent=L.length?'Link another chat':'Link a chat';$('lk').innerHTML=links({links:L}).map(c=>`<div class="lkd">${pill(c)}<button type="button" class="x" data-un="${esc(c.key)}" aria-label="Unlink ${esc(c.name)}"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>`).join('')};
+  const seek=on=>{if(isNew)return;$('pick').hidden=!on;$('tie').hidden=on;if(on)$('e-chat').focus()};
   const SITE={'claude.ai':'Claude','chatgpt.com':'ChatGPT'},hunt=()=>{
     const q=$('e-chat').value.trim(),u=/^https:\/\/\S+$/.test(q)?q:'';let host='';try{host=u&&new URL(u).hostname.replace(/^www\./,'')}catch{}
     const c=host?[{key:'Link:'+u,app:SITE[host]||host,name:SITE[host]?SITE[host]+' chat':u.replace(/^https:\/\/(www\.)?/,'').slice(0,90),url:u,folder:'',cmd:''}]:convs.filter(c=>!L.some(l=>l.key===c.key)&&(!q||(c.name+' '+c.folder+' '+c.app).toLowerCase().includes(q.toLowerCase()))).slice(0,q?6:3);
     $('cl').innerHTML=c.map((x,i)=>`<li><button type="button" data-i="${i}"><b>${esc(x.name)}</b><span>${bits(esc(x.app),esc(x.folder),x.at?ago(x):'')}</span></button></li>`).join('')||(q?'<li class="none">No match.</li>':'');
-    $('cl').onclick=async e=>{const b=e.target.closest('[data-i]');if(!b)return;const{key,app,name,url,cmd,folder}=c[b.dataset.i];L.push({key,app,name,url,cmd,folder});if(!$('e-title').value.trim())$('e-title').value=name;$('e-chat').value='';showLinks();hunt();if(!isNew)try{await edit(id,{links:L})}catch(x){fail(x)}};
+    $('cl').onclick=async e=>{const b=e.target.closest('[data-i]');if(!b)return;const{key,app,name,url,cmd,folder}=c[b.dataset.i];L.push({key,app,name,url,cmd,folder});if(!$('e-title').value.trim())$('e-title').value=name;$('e-chat').value='';showLinks();hunt();if(!isNew)try{await edit(id,{links:L});seek(false);$('lk').querySelector('.lkd:last-child .chat')?.focus()}catch(x){fail(x)}};
   };
-  showLinks();hunt();$('e-chat').oninput=hunt;
+  showLinks();hunt();$('e-chat').oninput=hunt;if($('tie'))$('tie').onclick=()=>seek(true);
   $('e-chat').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('cl').querySelector('[data-i]')?.click()}};
   $('lk').onclick=async e=>{const b=e.target.closest('[data-un]');if(!b)return;L=L.filter(c=>c.key!==b.dataset.un);showLinks();hunt();if(!isNew)try{await edit(id,{links:L})}catch(x){fail(x)}};
   $('no').onclick=()=>$('dlg').close();
@@ -703,7 +705,7 @@ function open(id,seed={}){
     if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='Tap again to delete';return}
     try{await commit(s=>{s.tasks=s.tasks.filter(x=>x.id!==id)});$('dlg').close();toast('Deleted.',()=>commit(s=>{s.tasks.push(t)}))}catch(x){fail(x)}
   };
-  if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;before=filled();if(isNew&&!t.title)$('e-title').focus({preventScroll:true});
+  if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;before=filled();if(isNew&&!t.title)$('e-title').focus({preventScroll:true});if(tie)seek(true);
 }
 /* Say it: speech becomes text in the browser, then Claude Code on this computer (or the simple rules below) turns it into tasks. */
 /*rules*/
@@ -948,6 +950,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.tab){f.tab=d.tab;keep();draw();scrollTo(0,0);if(d.tab==='chats')look4()}
   else if(d.id)open(d.id);
+  else if(d.tie)open(d.tie,{},true);
   else if(d.card)card(d.card);
   else if(d.fit){f.fit=+d.fit;draw();$('fit')?.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})}
   else if(d.by){f.by=d.by;keep();draw()}

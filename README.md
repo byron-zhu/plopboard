@@ -21,7 +21,7 @@
 
 - **Say it once.** Tap Add, talk, and press **Add to my board** when it reads right. "Email Sam the invoice tomorrow and finish the slides by Friday" becomes two tasks with the right days. Typing works too.
 - **Low energy? Start with five minutes.** Claude estimates how long each task takes. Tap 5 min, 15 min, 30 min or 1 h+ at the top of the board to see only tasks that size, and begin with a small one.
-- **Get back to the exact chat.** Plopboard lists the Claude Code and Codex conversations saved on your computer. Link one to a task, and one click opens it again.
+- **Get back to the exact chat.** Plopboard finds the Claude Code and Codex conversations on your computer by itself. There is nothing to connect or sign in to. Press **Link a chat** on a task, pick one, and one click opens it again.
 - **Finishing feels good.** Every task is a little character that plops in and rolls around. Finished work earns stars, and stars bring new friends. You never lose any.
 - **Yours alone.** No account, no analytics and no server of ours. Your board is one file on your computer.
 

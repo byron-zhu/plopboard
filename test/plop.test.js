@@ -138,7 +138,7 @@ test('errors never show folder names', async () => {
   for (let i = 0; i < 3; i++) { const t = Date.now(); await call('/api/board', { method: 'PUT', headers: me, body: 'x'.repeat(5.1e6) }).catch(() => {}); assert.equal((await call('/')).code, 200); assert.ok(Date.now() - t < 3000); }
 });
 
-test('the live demo is built with sample tasks only, and the app never counts visits', async () => {
+test('the web version is built on its own, and the app never counts visits', async () => {
   const top = fileURLToPath(new URL('..', import.meta.url)), build = e => new Promise(r => spawn(process.execPath, ['web/build.js'], { cwd: top, env: { PATH: process.env.PATH, ...e }, stdio: 'ignore' }).on('exit', r));
   const page = () => fs.readFile(path.join(top, 'dist/web/index.html'), 'utf8');
   assert.equal(await build({ SITE_URL: 'https://demo.example', CF_ANALYTICS_TOKEN: 'a'.repeat(32) }), 0);
@@ -146,7 +146,7 @@ test('the live demo is built with sample tasks only, and the app never counts vi
   assert.equal(await build({ CF_ANALYTICS_TOKEN: '"><script>' }), 1);
   assert.equal(await build({ SITE_URL: 'https://demo.example' }), 0);
   const html = await page(), js = html.match(/<script>([\s\S]*?)<\/script>/)[1];
-  assert.ok(html.includes('<html lang="en">')); assert.ok(html.includes('content="https://demo.example/og.png"'));
+  assert.ok(html.includes('<html lang="en" data-web>')); assert.ok(html.includes('content="https://demo.example/og.png"'));
   assert.ok(html.includes(`script-src 'sha256-${createHash('sha256').update(js).digest('base64')}'; `)); assert.ok(html.includes("connect-src 'none'"));
   // It also works below a folder, as on GitHub Pages: no address may start at the root of the site.
   assert.equal(await build({ SITE_URL: 'https://name.example/plopboard/' }), 0); const sub = await page();

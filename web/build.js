@@ -1,4 +1,4 @@
-// Builds the live demo in dist/web: the same page as the app, with sample tasks only, plus what search engines and link previews need.
+// Builds the live demo in dist/web: the same page as the app, with sample tasks and room for your own, plus what search engines and link previews need.
 // Vercel and Cloudflare Pages run this for you. All settings are optional:
 //   SITE_URL             address of the demo, such as https://demo.example.com or https://name.github.io/plopboard (Vercel fills in its own)
 //   CF_ANALYTICS_TOKEN   turns on Cloudflare Web Analytics, which is free and sets no cookies. Without it nothing is counted.
@@ -19,6 +19,7 @@ const swap = (s, a, b) => { if (s.split(a).length !== 2) throw new Error('index.
 
 let html = await fs.readFile(path.join(root, 'index.html'), 'utf8');
 if (html.includes('<html lang="en" data-local>')) throw new Error('The demo must not run as the local app');
+html = swap(html, '<html lang="en">', '<html lang="en" data-web>');
 if (token) html = swap(html, 'Changes stay in this browser.', 'Changes stay in this browser. Visits are counted without cookies.');
 const hash = createHash('sha256').update(html.match(/<script>([\s\S]*?)<\/script>/)[1]).digest('base64');
 const csp = `default-src 'none'; script-src 'sha256-${hash}'${token && ' https://static.cloudflareinsights.com'}; style-src 'unsafe-inline'; img-src 'self' data:; connect-src ${token ? 'https://cloudflareinsights.com' : "'none'"}; base-uri 'none'; form-action 'none'`;

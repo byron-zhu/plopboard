@@ -58,7 +58,7 @@ ul.card{padding:6px 0}
 .go svg,.chat svg{width:21px;height:21px}.go .sp,.chat .sp{fill:currentColor;stroke:none}.chat svg,.chat em{color:var(--go)}.chat em{font-weight:600}
 .now .chat{margin-top:14px}.now .chat+.btns{margin-top:10px}.chats{display:grid;justify-items:start;gap:8px}.chats:empty{display:none}
 .none,.foot{color:var(--soft);font-size:14px}.none{padding:12px 18px}.foot{display:flex;flex-wrap:wrap;gap:6px 18px;margin:28px 4px 0;font-size:13px}.foot a{color:inherit;text-underline-offset:3px}.foot a:hover{color:var(--ink)}
-@media(min-width:1180px){.foot .fb,.foot .get{position:fixed;right:24px;z-index:2;text-decoration:none}.foot .fb{bottom:18px}.foot .get{top:26px;font-size:14px;color:var(--ink);font-weight:500}.foot a:hover{text-decoration:underline}}
+@media(min-width:1180px){.foot .fb{position:fixed;right:24px;bottom:18px;z-index:2;text-decoration:none}.foot a:hover{text-decoration:underline}}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{min-height:44px;padding:0 14px;border-radius:22px;font-size:14px;color:var(--soft);text-align:center;white-space:nowrap}
 .seg button[aria-pressed=true]{background:light-dark(#e9e9ee,#34343e);color:var(--ink);font-weight:500}
@@ -212,6 +212,8 @@ nav em{font-style:normal;font-weight:500;margin-left:5px;color:var(--soft);font-
 .now{--px:24px}.fit{display:flex;align-items:center;gap:12px;margin:-10px -10px 14px}.fit>span{font-size:15px;color:var(--soft);padding-left:10px;white-space:nowrap}.fit:last-child{margin-bottom:-6px}
 .fit .seg{flex:1;flex-wrap:nowrap;gap:4px}.now ul{margin:-4px calc(-1*var(--px)) -10px}.now .none{padding:4px 0 10px}
 @media(min-width:900px){.now{--px:32px}.fit{margin:-14px -10px 18px}}
+
+#web{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin:0 0 26px;color:var(--soft);font-size:15px;line-height:1.5}#web p{flex:1 1 300px}#web a{color:inherit;text-underline-offset:3px}#web a:hover{color:var(--ink)}#web .sec{background:var(--card);color:var(--ink);box-shadow:0 2px 10px rgb(60 40 20/.07)}@media(hover:hover){#web .sec:hover{background:var(--fill)}}
 @media(max-width:899px){.fit>span{display:none}.fit .seg button{flex:1 1 auto;padding:0 6px}}
 </style>
 </head>
@@ -224,6 +226,7 @@ nav em{font-style:normal;font-weight:500;margin-left:5px;color:var(--soft);font-
   <button id="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add</button>
 </nav>
 <main class="wrap">
+  <div id="web" hidden></div>
   <section class="view" id="v-today">
     <header class="head"><div><p class="sub" id="stamp"></p><h1 id="h">Loading</h1></div></header>
     <button type="button" id="lv" hidden><svg id="lvs" viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0-46L13-16L45-13L21 9L28 41L0 24L-28 41L-21 9L-45-13L-13-16Z"/></svg><span id="lvn"></span><span class="bar"><i id="lvb"></i></span><span id="lvt"></span></button>
@@ -263,12 +266,12 @@ nav em{font-style:normal;font-weight:500;margin-left:5px;color:var(--soft);font-
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const LOCAL=document.documentElement.hasAttribute('data-local'),APP='Plopboard',REPO='https://github.com/byron-zhu/plopboard';
+const LOCAL=document.documentElement.hasAttribute('data-local'),WEB=document.documentElement.hasAttribute('data-web'),APP='Plopboard',REPO='https://github.com/byron-zhu/plopboard';
 const TIER=[['1','Do first'],['2','Important'],['3','No rush']],MINS=[5,10,15,20,30,45,60,90,120,180];
 const BLANK={tasks:[],wins:{},game:{},prefs:{}};
-let state=BLANK,rev='',tasks=[],prefs={},wins={},game={},convs=[],loaded=false,cur=null,timer,far=false,many=30;
+let state=BLANK,rev='',tasks=[],prefs={},wins={},game={},convs=[],SHOW=[],loaded=false,cur=null,timer,far=false,many=30;
 const f={tab:'today',by:'line',fit:0,q:'',cq:'',app:''},opened=new Set();
-const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
 try{const s=JSON.parse(store.get('plop-view')||'{}');if(['today','plan','all','chats'].includes(s.tab))f.tab=s.tab;if(['line','tier'].includes(s.by))f.by=s.by}catch{}
 const keep=()=>store.set('plop-view',JSON.stringify({tab:f.tab,by:f.by}));
 const pad=n=>String(n).padStart(2,'0');
@@ -289,22 +292,24 @@ const tier=t=>[1,2,3].includes(Number(t.tier))?Number(t.tier):2;
 const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(36).padStart(2,'0')).join('');
 const REST='Everything else',lineOf=t=>t.line||REST,lines=()=>[...new Set(tasks.map(t=>t.line).filter(Boolean))];
 
-/* Storage: a JSON file on this computer through the local app, or this browser in the demo. */
+/* Storage: a JSON file on this computer through the local app, or this browser on the web. */
 const api=async(p,o={})=>{const r=await fetch('/api/'+p,{...o,headers:{'x-plop':'1','content-type':'application/json'}});if(!r.ok&&r.status!==409)throw new Error('HTTP '+r.status);return[r.status,await r.json()]};
-const adopt=(data,r)=>{state={...structuredClone(BLANK),...(data||{})};rev=r;({tasks,prefs,wins,game}=state)};
+const adopt=(data,r)=>{state={...structuredClone(BLANK),...(data||{})};rev=r;({tasks,prefs,wins,game}=state);if(!LOCAL)convs=prefs.own?[]:SHOW};
+const KEY='plop-web',saved=()=>{try{const s=JSON.parse(store.get(KEY));return Array.isArray(s?.tasks)?s:null}catch{return null}};
 let chain=Promise.resolve();
 /* Every change is a function, so it can be replayed on top of a change made in another tab. */
 const commit=fn=>chain=chain.catch(()=>{}).then(async()=>{
+  if(!LOCAL){const s=saved();if(s)adopt(s,'')}
   for(let i=0;i<4;i++){
     const next=structuredClone(state);fn(next);
-    if(!LOCAL){store.set('plop-demo',JSON.stringify(next));adopt(next,'');return draw()}
+    if(!LOCAL){if(!store.set(KEY,JSON.stringify(next))&&next.prefs.own)throw new Error('storage');adopt(next,'');return draw()}
     const[code,r]=await api('board',{method:'PUT',body:JSON.stringify({rev,data:next})});
     if(code!==409){adopt(next,r.rev);return draw()}
     adopt(r.data,r.rev);
   }
   throw new Error('conflict');
 });
-async function pull(){if(!LOCAL)return;const[,r]=await api('board');if(r.rev!==rev||!loaded){adopt(r.data,r.rev);draw()}}
+async function pull(){if(!LOCAL){const s=saved();if(s&&loaded&&JSON.stringify(s)!==JSON.stringify(state)){adopt(s,'');draw()}return}const[,r]=await api('board');if(r.rev!==rev||!loaded){adopt(r.data,r.rev);draw()}}
 async function look4(){if(!LOCAL)return;try{const[,l]=await api('chats'),s=JSON.stringify(l);if(s===look4.last)return;look4.last=s;convs=l;if(loaded&&!$('dlg').open)draw()}catch{}}
 
 /* Planning: due and pinned things first, then by priority and date, within the time you have each day. */
@@ -337,7 +342,7 @@ const fresh=c=>{const n=convs.find(x=>x.key===c.key);return n?{...c,...n}:c};
 const links=t=>(Array.isArray(t.links)?t.links:[]).filter(c=>c&&(safe(c.url)||c.cmd)).map(fresh);
 const busy=c=>c.at&&Date.now()-c.at<9e4;
 const ago=c=>{const m=(Date.now()-c.at)/6e4;return busy(c)?'Active now':m<60?Math.round(m)+' min ago':m<1440?Math.round(m/60)+' h ago':m<10080?Math.round(m/1440)+' d ago':md(ymd(new Date(c.at)))};
-const jump=(c,cls,inner)=>{const h=safe(c.url),a=`class="${cls}" data-chat="${esc(c.key)}" aria-label="${h?'Open':'Copy the command to resume'} ${esc(c.app)} chat: ${esc(c.name)}"`;return h&&LOCAL?`<a ${a} href="${esc(h)}"${h.startsWith('https')?' target="_blank" rel="noopener noreferrer"':''}>${inner}</a>`:`<button type="button" ${a}>${inner}</button>`};
+const jump=(c,cls,inner)=>{const h=safe(c.url),a=`class="${cls}" data-chat="${esc(c.key)}" aria-label="${h?'Open':'Copy the command to resume'} ${esc(c.app)} chat: ${esc(c.name)}"`;return h&&(LOCAL||h.startsWith('https'))?`<a ${a} href="${esc(h)}"${h.startsWith('https')?' target="_blank" rel="noopener noreferrer"':''}>${inner}</a>`:`<button type="button" ${a}>${inner}</button>`};
 const pill=c=>jump(c,'chat',`${safe(c.url)?BUB:COPY}<span>${esc(c.name)}</span><em>${safe(c.url)?'Open in '+esc(c.app):'Copy command'}</em>`);
 const tick=k=>`<svg class="tick${k?' pale':''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 12.500l3.800 3.800 7.400-8.300"/></svg>`;
 const row=(t,x='',bare)=>`<li class="row"><button class="ck" data-ok="${esc(t.id)}" title="Mark as done" aria-label="Done: ${esc(t.title)}">${bare?'<i class="ring"></i>':mini(t,34)}${tick(!bare&&INKS[look(t)[0]][2])}</button><button class="tx" data-id="${esc(t.id)}"><b>${esc(t.title)}</b><span>${bits(dur(est(t)),bare?'':esc(t.line),x||dueText(t))}</span></button></li>`;
@@ -559,7 +564,18 @@ function draw(){
   for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id==='v-'+f.tab);
   for(const b of document.querySelectorAll('nav [data-tab]'))b.dataset.tab===f.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
   if(!loaded)return;
-  const S=schedule();paint(S);count();today(S);plan(S);allv();chatv();strip();if(f.tab==='today')drop(S);
+  const S=schedule();paint(S);count();today(S);plan(S);allv();chatv();strip();hello();if(f.tab==='today')drop(S);
+}
+/* On the web: say what this is, and let people clear the samples and keep a board of their own. */
+const GET=`<a href="${REPO}" target="_blank" rel="noopener noreferrer">get the free app</a>`,mark=t=>!String(t.id).startsWith('d-');
+function hello(){
+  if(!WEB)return;const k=prefs.own?'own':'demo';if($('web').dataset.k===k)return;$('web').dataset.k=k;$('web').hidden=false;
+  $('web').innerHTML=prefs.own?`<p>Saved in this browser only. To see the chats on your computer, ${GET}.</p>`:`<p>These are sample tasks. To see the chats on your computer, ${GET}.</p><button type="button" class="sec" id="own">Start my own board</button>`;
+}
+async function mineNow(){
+  const old=structuredClone(state);
+  await commit(s=>{s.tasks=s.tasks.filter(mark).map(t=>({...t,links:(t.links||[]).filter(l=>!/:demo\d+$/.test(l.key))}));s.wins=Object.fromEntries(Object.entries(s.wins).filter(([,w])=>mark({id:w.task})));s.game={};s.prefs={...s.prefs,own:1}});
+  f.tab='today';f.fit=0;keep();draw();scrollTo(0,0);toast('The samples are gone. This board is yours.',()=>commit(s=>{const had=new Set(old.tasks.map(t=>t.id)),more=s.tasks.filter(t=>!had.has(t.id));Object.assign(s,structuredClone(old));s.tasks.push(...more)}),12000);
 }
 function today(S){
   const d=new Date(),L=S.today,mins=L.reduce((a,t)=>a+est(t),0),bare=!tasks.length;
@@ -571,7 +587,7 @@ function today(S){
   $('pace').textContent=last&&last.d>S.T?`At this pace you finish on ${md(last.d)}`:'';
   if(bare){
     const c=convs.slice(0,5);$('did').innerHTML=$('allgo').innerHTML='';
-    $('now').innerHTML=`<div class="card now"><h3>${c.length?'Start from a chat you already have':'Add your first task'}</h3><p>${c.length?'These are the latest Claude and Codex chats on this computer. Tap a name to see its card, or + to put it on your board.':'Say or type what is on your mind. Each thing becomes a task that drops in and gets a day.'}</p><div class="btns"><button type="button" class="pri" data-new="1">Add a task</button></div></div>`;
+    $('now').innerHTML=`<div class="card now"><h3>${c.length?'Start from a chat you already have':'Add your first task'}</h3><p>${c.length?'These are the latest Claude and Codex chats on this computer. Tap a name to see its card, or + to put it on your board.':'Say or type what is on your mind. Each thing becomes a task that drops in and gets a day.'}</p><div class="btns"><button type="button" class="pri" data-new="1">Add a task</button>${WEB?'<button type="button" class="sec" data-demo="1">Show the samples</button>':''}</div></div>`;
     $('next').innerHTML=c.length?`<h2>Latest chats</h2>${list(c,convRow,'card')}`:'';return;
   }
   const t=L[0],go=S.days.flatMap(x=>x.L),lo={5:0,15:5,30:15,60:30}[f.fit];
@@ -618,14 +634,15 @@ function chatv(){
   const q=f.cq.toLowerCase(),v=convs.filter(c=>(!f.app||c.app===f.app)&&(!q||(c.name+' '+c.folder).toLowerCase().includes(q))),T=ymd(),wkAgo=add(T,-7),g=[['Today',[]],['This week',[]],['Earlier',[]]];
   for(const c of v.slice(0,many)){const d=ymd(new Date(c.at));g[d>=T?0:d>wkAgo?1:2][1].push(c)}
   $('ct').textContent=convs.length?(LOCAL?'Read from this computer. Titles never leave it.':'Sample chats. The app lists the real ones on your computer.'):'';
-  $('convs').innerHTML=g.filter(x=>x[1].length).map(([n,l])=>`<h2>${n}</h2>${list(l,convRow,'card')}`).join('')+(v.length>many?`<button class="more" id="many">Show more</button>`:'')||`<p class="none">${convs.length?'No match. Try another word.':'No chats found on this computer. Start one in Claude or Codex and it shows up here.'}</p>`;
+  $('convs').innerHTML=g.filter(x=>x[1].length).map(([n,l])=>`<h2>${n}</h2>${list(l,convRow,'card')}`).join('')+(v.length>many?`<button class="more" id="many">Show more</button>`:'')||`<p class="none">${convs.length?'No match. Try another word.':WEB?'A website cannot see the chats on your computer. The app can. Here, paste the link of a Claude or ChatGPT web chat into any task, and one click opens it again.':'No chats found on this computer. Start one in Claude or Codex and it shows up here.'}</p>`;
+  $('cq').parentNode.hidden=WEB&&!convs.length;
 }
 function toast(msg,undo,ms=7000){
   clearTimeout(timer);const t=$('toast'),b=t.lastElementChild;t.firstElementChild.textContent=msg;b.hidden=!undo;
   b.onclick=async()=>{t.hidden=true;try{await undo()}catch(e){fail(e)}};
   (document.querySelector('dialog[open]')||document.body).append(t);t.hidden=false;timer=setTimeout(()=>t.hidden=true,ms);
 }
-const fail=()=>toast(LOCAL?`Not saved. ${APP} is not running. Open it again, then retry.`:'Not saved. Try again.');
+const fail=()=>toast(LOCAL?`Not saved. ${APP} is not running. Open it again, then retry.`:'Not saved. This browser may be blocking storage for this page.');
 const edit=(id,ch)=>commit(s=>{const t=s.tasks.find(x=>x.id===id);if(t)Object.assign(t,ch)});
 async function save(id,ch,msg){
   const old=tasks.find(t=>t.id===id),back={};if(!old)return;for(const k in ch)back[k]=old[k]??'';
@@ -664,9 +681,9 @@ function open(id,seed={}){
   $('form').innerHTML=`<header><h3 id="dt">${isNew?'Add a task':esc(t.title)}</h3><button type="button" id="no" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>`+(isNew?`${main}<div class="chats" id="lk"></div>${chat}<details class="edit"><summary>Add details</summary><div>${more}</div></details>${bar}`
     :`<div class="quick">${live?`<button type="button" class="pri" data-ok="${esc(id)}">Done</button>${nowIds.has(id)?'':`<button type="button" class="sec" data-go="today" data-for="${esc(id)}">Today</button>`}<button type="button" class="sec" data-go="tomorrow" data-for="${esc(id)}">Tomorrow</button><button type="button" class="sec" data-go="week" data-for="${esc(id)}">Next week</button>`:`<button type="button" class="pri" data-go="any" data-for="${esc(id)}">${t.status==='done'?'Do it again':'Put on the board'}</button>`}</div><div class="chats" id="lk"></div><dl class="dl">${info.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><details class="edit" ${L.length?'':'data-link'}><summary>Edit or link a chat</summary><div>${chat}${main}${more}${bar}</div></details>`);
   const showLinks=()=>$('lk').innerHTML=links({links:L}).map(c=>`<div class="lkd">${pill(c)}<button type="button" class="x" data-un="${esc(c.key)}" aria-label="Unlink ${esc(c.name)}"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>`).join('');
-  const hunt=()=>{
+  const SITE={'claude.ai':'Claude','chatgpt.com':'ChatGPT'},hunt=()=>{
     const q=$('e-chat').value.trim(),u=/^https:\/\/\S+$/.test(q)?q:'';let host='';try{host=u&&new URL(u).hostname.replace(/^www\./,'')}catch{}
-    const c=host?[{key:'Link:'+u,app:host,name:u.replace(/^https:\/\/(www\.)?/,'').slice(0,90),url:u,folder:'',cmd:''}]:convs.filter(c=>!L.some(l=>l.key===c.key)&&(!q||(c.name+' '+c.folder+' '+c.app).toLowerCase().includes(q.toLowerCase()))).slice(0,q?6:3);
+    const c=host?[{key:'Link:'+u,app:SITE[host]||host,name:SITE[host]?SITE[host]+' chat':u.replace(/^https:\/\/(www\.)?/,'').slice(0,90),url:u,folder:'',cmd:''}]:convs.filter(c=>!L.some(l=>l.key===c.key)&&(!q||(c.name+' '+c.folder+' '+c.app).toLowerCase().includes(q.toLowerCase()))).slice(0,q?6:3);
     $('cl').innerHTML=c.map((x,i)=>`<li><button type="button" data-i="${i}"><b>${esc(x.name)}</b><span>${bits(esc(x.app),esc(x.folder),x.at?ago(x):'')}</span></button></li>`).join('')||(q?'<li class="none">No match.</li>':'');
     $('cl').onclick=async e=>{const b=e.target.closest('[data-i]');if(!b)return;const{key,app,name,url,cmd,folder}=c[b.dataset.i];L.push({key,app,name,url,cmd,folder});if(!$('e-title').value.trim())$('e-title').value=name;$('e-chat').value='';showLinks();hunt();if(!isNew)try{await edit(id,{links:L})}catch(x){fail(x)}};
   };
@@ -738,11 +755,11 @@ const tongue=()=>{const l=[...new Set([store.get('plop-lang'),...(navigator.lang
 function talk(){
   hush();cur=null;const L=tongue();
   $('form').innerHTML=`<header><h3 id="dt">What's on your mind?</h3><button type="button" id="no" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div class="say">${Speech?'<button type="button" id="mic"></button>':''}<p id="s-say" role="status"></p><div id="s-mics"></div>
-    <textarea id="s-text" maxlength="4000" aria-label="Your tasks" placeholder="Call the dentist tomorrow, water the plants, and finish the launch post by Friday, about an hour"></textarea>
+    <textarea id="s-text" maxlength="4000" aria-label="Your tasks" placeholder="Reply to the refund request today, review the login fix tomorrow, and finish the roadmap by Friday, about an hour"></textarea>
     <div class="bot"><button type="submit" class="pri" id="ok">Add to my board</button><button type="button" class="sec" id="byhand">Fill in a form</button>${Speech&&L.length>1?`<select id="s-lang" aria-label="Language you speak">${opt(L,L[0][0])}</select>`:''}</div>
     <p class="how" id="s-how"></p></div>`;
   const say=t=>{if($('s-say'))$('s-say').textContent=t},box=$('s-text');box.value=draft;box.oninput=()=>draft=box.value;
-  const how=()=>{if($('s-how'))$('s-how').textContent=(Speech?'Your browser turns speech into text, and some browsers use an online service for that. ':'')+(claude?'Claude Code on this computer then sorts the text into tasks, using your own plan.':LOCAL?'The text is then sorted on this computer.':'In the app, your own Claude sorts it. This demo uses simple English rules.')};
+  const how=()=>{if($('s-how'))$('s-how').textContent=(Speech?'Your browser turns speech into text, and some browsers use an online service for that. ':'')+(claude?'Claude Code on this computer then sorts the text into tasks, using your own plan.':LOCAL?'The text is then sorted on this computer.':'Simple English rules sort it here. In the app, your own Claude does.')};
   const face1=(st='')=>{const b=$('mic');if(!b)return;b.className=st;b.disabled=st==='busy';const w=st==='on'?`<u class="wv" aria-hidden="true">${'<s></s>'.repeat(5)}</u>`:'';b.innerHTML=`<i></i><div class="tk">${w}${pal(4,0,st==='on'?49:1,104,st==='busy')}${w}</div><span>${st==='on'?MIC+'Listening':st==='busy'?'Sorting it out':st==='wait'?'One moment':MIC+'Tap and talk'}</span>${st==='on'?'<small>Tap when you are done</small>':''}`};
   const pick=async()=>{
     const l=OWN?await micList():[],b=$('s-mics');if(!b)return l;if(l.length<2){b.innerHTML='';return l}
@@ -831,7 +848,7 @@ function whoosh(el,c){
 }
 document.addEventListener('click',async e=>{
   const c=e.target.closest('[data-chat]');if(!c)return;const o=convs.find(x=>x.key===c.dataset.chat)||tasks.flatMap(t=>t.links||[]).find(x=>x.key===c.dataset.chat);if(!o)return;whoosh(c,o);
-  if(!LOCAL)return toast(`In the app, this opens the chat in ${o.app}.`);
+  if(!LOCAL&&!safe(o.url).startsWith('https'))return toast(`In the app, this opens the chat in ${o.app}.`);
   if(c.tagName==='A'){
     const u=safe(o.url);if(u.startsWith('https'))return;e.preventDefault();toast(`Opening in ${o.app}.`);
     // Plopboard opens the app itself, because browsers often block or question links like claude:// and codex://.
@@ -851,6 +868,8 @@ document.addEventListener('click',async e=>{
   else if(b.id==='far'){far=!far;draw()}
   else if(b.id==='many'){many+=60;draw()}
   else if(b.id==='add'||d.new)talk();
+  else if(b.id==='own')mineNow().catch(fail);
+  else if(d.demo)commit(s=>Object.assign(s,sample())).catch(fail);
   else if(d.take){const c=convs.find(x=>x.key===d.take);if(c){const{key,app,name,url,cmd,folder}=c;open(null,{title:name,line:folder,links:[{key,app,name,url,cmd,folder}]})}}
   else if(d.ok||d.late||d.go){
     const q=b.getBoundingClientRect(),X=q.left+q.width/2,Y=q.top+q.height/2;if(d.ok)wake();b.disabled=true;
@@ -871,35 +890,36 @@ $('dlg').oncancel=e=>{if(e.target===$('dlg')&&unsaved())e.preventDefault()};
 $('dlg').onclose=()=>{hush();cur=null;document.body.append($('toast'));draw()};
 addEventListener('resize',()=>{if($('pit').clientWidth&&$('pit').clientWidth!==W0)draw()});
 const again2=()=>{if(document.hidden)return;pull().catch(()=>{});look4();draw()};
+if(!LOCAL)addEventListener('storage',e=>{if(e.key===KEY&&!document.querySelector('dialog[open]'))pull()});
 document.addEventListener('visibilitychange',again2);addEventListener('focus',()=>{pull().catch(()=>{});look4()});
 /* A board left open overnight moves on to the new day by itself. */
 let day=ymd();setInterval(()=>{if(document.hidden)return;look4();if(day!==ymd()&&!document.querySelector('dialog[open]')){day=ymd();draw()}},20000);
 
 function sample(){
   const T=ymd(),H=36e5,n=Date.now();
-  convs=[['Claude','Draft the launch post','side-project',.01],['Codex','Fix the login redirect','web-app',2],['Claude','Plan a weekend in Lisbon','travel',5],['Codex','Speed up the image build','web-app',26],['Claude','Rewrite the onboarding email','side-project',50],['Codex','Add dark mode to settings','web-app',98],['Claude','Compare standing desks','home',220]].map(([app,name,folder,h],i)=>({key:app+':demo'+i,app,name,folder,at:n-h*H,url:app==='Claude'?'claude://claude.ai/epitaxy/local_demo'+i:'codex://threads/demo'+i,cmd:''}));
-  const l=i=>[{...convs[i],at:0}],t=(id,title,line,min,o={})=>({id,title,line,min,tier:2,note:'',due:'',pin:'',start:'',status:'todo',doneAt:'',at:'',links:[],...o});
+  SHOW=[['Claude','Rewrite the pricing page','website',.01],['Codex','Fix the login redirect','web-app',2],['Claude','Draft the product roadmap','roadmap',5],['Codex','Speed up the image build','web-app',26],['Claude','Sum up 20 customer interviews','research',50],['Codex','Move billing to the new webhooks','billing-api',98],['Claude','Plan a weekly metrics report','analytics',220]].map(([app,name,folder,h],i)=>({key:app+':demo'+i,app,name,folder,at:n-h*H,url:app==='Claude'?'claude://claude.ai/epitaxy/local_demo'+i:'codex://threads/demo'+i,cmd:''}));
+  const l=i=>[{...SHOW[i],at:0}],t=(id,title,line,min,o={})=>({id,title,line,min,tier:2,note:'',due:'',pin:'',start:'',status:'todo',doneAt:'',at:'',links:[],...o});
   return{tasks:[
-    t('d-login','Check the login fix and merge it','Web app',15,{pin:T,links:l(1),note:'Codex says the tests pass. Try it once on your phone.'}),
-    t('d-plants','Water the plants','Home',5,{pin:T}),
-    t('d-post','Pick a headline for the launch post','Side project',20,{pin:T,links:l(0)}),
-    t('d-trip','Book the Lisbon flights','Travel',30,{due:add(T,2),links:l(2)}),
-    t('d-email','Read the new onboarding email','Side project',10,{links:l(4)}),
-    t('d-build','Try the faster build','Web app',15,{links:l(3),start:add(T,1)}),
-    t('d-dent','Call the dentist','Home',10,{due:add(T,4)}),
-    t('d-bike','Get the bike serviced','Home',45,{start:add(T,3),tier:3}),
-    t('d-old1','Send the invoice','Side project',20,{status:'done',doneAt:add(T,-1)+' 10:00:00'}),
-    t('d-old2','Back up the photos','Home',15,{status:'done',doneAt:add(T,-1)+' 15:00:00'}),
-    t('d-desk','Choose a standing desk','Home',30,{status:'later',links:l(6)})
+    t('d-login','Review the login fix and merge it','Web app',15,{pin:T,links:l(1),note:'Codex says all 24 tests pass. Try it once on a phone.'}),
+    t('d-refund','Reply to the refund request','Customers',5,{pin:T}),
+    t('d-price','Pick a headline for the pricing page','Website',20,{pin:T,links:l(0)}),
+    t('d-road','Send the roadmap to the team','Roadmap',30,{due:add(T,2),links:l(2)}),
+    t('d-calls','Read the interview summary','Customers',10,{links:l(4)}),
+    t('d-build','Test the faster image build','Web app',15,{links:l(3),start:add(T,1)}),
+    t('d-demo','Prepare the customer demo','Customers',45,{due:add(T,4)}),
+    t('d-hooks','Switch billing to the new webhooks','Web app',60,{links:l(5),start:add(T,3),tier:3}),
+    t('d-old1','Fix the broken sign-up email','Web app',20,{status:'done',doneAt:add(T,-1)+' 10:00:00'}),
+    t('d-old2','Send the invoice','Customers',15,{status:'done',doneAt:add(T,-1)+' 15:00:00'}),
+    t('d-stats','Set up a weekly metrics report','Roadmap',30,{status:'later',links:l(6)})
   ],wins:{w1:{task:'d-old1',at:add(T,-1)+' 10:00:00',min:20},w2:{task:'d-old2',at:add(T,-1)+' 15:00:00',min:15}},game:{},prefs:{}};
 }
 async function start(){
-  if(!LOCAL){const d=sample();let s=null;try{s=JSON.parse(store.get('plop-demo'))}catch{}adopt(s?.tasks?s:d,'');loaded=true;return draw()}
+  if(!LOCAL){const d=sample();adopt(saved()||d,'');loaded=true;return draw()}
   try{await Promise.all([look4(),api('board').then(([,r])=>adopt(r.data,r.rev))]);loaded=true;draw()}
   catch{$('h').textContent='Cannot read your board';$('stamp').textContent=`Open ${APP} again, then reload this page.`}
 }
 {const a=(c,u,x)=>`<a class="${c}" href="${u}" target="_blank" rel="noopener noreferrer">${x}</a>`;
-$('foot').innerHTML=(LOCAL?'':`<span>This is a demo with sample tasks. Changes stay in this browser.</span>${a('get',REPO,'Get the free app')}`)+a('fb',REPO+'/issues/new/choose','Feedback')}
+$('foot').innerHTML=(LOCAL?'':`<span>Changes stay in this browser.</span>`)+a('fb',REPO+'/issues/new/choose','Feedback')}
 wake();start();
 }
 </script>

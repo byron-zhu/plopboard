@@ -164,7 +164,7 @@ test('nothing private is in the files that get published', async () => {
   await walk(top); assert.deepEqual(bad.filter(p => p !== fileURLToPath(import.meta.url)), []);
 });
 
-test('the simple rules split and date plain English', async () => {
+test('the simple rules split and date plain English, Chinese and Spanish', async () => {
   const html = await fs.readFile(new URL('../index.html', import.meta.url), 'utf8'), js = html.split('/*rules*/')[1].split('/*end rules*/')[0];
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, pd = s => new Date(s + 'T00:00:00'), add = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return ymd(d); };
   const rules = new Function('pd', 'add', js + ';return rules')(pd, add), T = '2026-01-07'; // a Wednesday
@@ -176,6 +176,24 @@ test('the simple rules split and date plain English', async () => {
   assert.deepEqual(f('reply to Ana in 3 days\nplan the trip next week'), ['Reply to Ana|15|2026-01-10|', 'Plan the trip|15|2026-01-12|']);
   assert.equal(rules('fix the web app login', T, ['Web app'])[0].project, 'Web app');
   assert.deepEqual(rules('um.  ok', T).length, 0);
+  assert.deepEqual(f('call Maria del Carmen about the La Paz trip next Tuesday'), ['Call Maria del Carmen about the La Paz trip|15|2026-01-13|']);
+  // Chinese, with commas, with pauses and in one breath
+  const zh = ['回复退款申请|15|2026-01-07|', '检查登录修复|15|2026-01-08|', '写完路线图|60||2026-01-09'];
+  for (const s of ['今天回复退款申请，明天检查登录修复，周五前写完路线图，大概一小时', '今天回复退款申请 明天检查登录修复 周五前写完路线图 大概一小时', '今天回复退款申请明天检查登录修复周五前写完路线图大概一小时']) assert.deepEqual(f(s), zh);
+  assert.deepEqual(f('嗯，我明天要给客户打电话，然后把路线图 发给团队，还有买牛奶、鸡蛋和面包'), ['给客户打电话|15|2026-01-08|', '把路线图发给团队|15||', '买牛奶、鸡蛋和面包|15||']);
+  assert.deepEqual(f('三天后催一下合同，一个半小时。下周一下午三点开会'), ['催一下合同|90|2026-01-10|', '下午三点开会|15|2026-01-12|']);
+  assert.deepEqual(f('今天回覆客戶的退款申請 明天上午檢查登入頁面 週五之前寫完路線圖，大概半小時'), ['回覆客戶的退款申請|15|2026-01-07|', '上午檢查登入頁面|15|2026-01-08|', '寫完路線圖|30||2026-01-09']);
+  assert.deepEqual(f('把会议改到后天，写周报，每周五交，订周六的机票'), ['把会议改到后天|15||', '写周报，每周五交|15||', '订周六的机票|15||']);
+  assert.deepEqual(rules('学钢琴，以后再说。续签证，很紧急', T).map(o => [o.title, o.day, o.priority].join('|')), ['学钢琴|someday|2', '续签证||1']);
+  // Spanish
+  const es = s => rules(s, T, [], 'es').map(o => [o.title, o.min, o.day, o.due].join('|'));
+  assert.deepEqual(es('Responder al reembolso hoy, revisar el arreglo del login mañana y terminar la hoja de ruta para el viernes, una hora más o menos'), ['Responder al reembolso|15|2026-01-07|', 'Revisar el arreglo del login|15|2026-01-08|', 'Terminar la hoja de ruta|60||2026-01-09']);
+  assert.deepEqual(es('eh, tengo que llamar a Ana mañana por la mañana y comprar leche y huevos'), ['Llamar a Ana por la mañana|15|2026-01-08|', 'Comprar leche y huevos|15||']);
+  assert.deepEqual(es('pagar el alquiler antes del 15 de enero, media hora. Aprender piano algún día'), ['Pagar el alquiler|30||2026-01-15', 'Aprender piano|15|someday|']);
+  // Each line in its own language, whatever is picked
+  assert.deepEqual(es('明天回复客户\ncall Sam tomorrow\nenviar la factura el lunes'), ['回复客户|15|2026-01-08|', 'Call Sam|15|2026-01-08|', 'Enviar la factura|15|2026-01-12|']);
+  // A long or odd note never freezes the page
+  const t0 = Date.now(); for (const c of ['一', '明天', '，', 'a', ' ', 'mañana ', 'ar ', '1 ']) rules(c.repeat(4000).slice(0, 4000), T, [], 'es'); assert.ok(Date.now() - t0 < 3000);
 });
 
 test('the Mac app mode reports its address, reuses a running board and stops with its parent', async () => {

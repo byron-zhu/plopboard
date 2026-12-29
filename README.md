@@ -19,7 +19,7 @@
 
 ## Why you will like it
 
-- **Say it once.** Tap Add and talk. "Email Sam the invoice tomorrow and finish the slides by Friday" becomes two tasks with the right days. Typing works too.
+- **Say it once.** Tap Add, talk, and press **Add to my board** when it reads right. "Email Sam the invoice tomorrow and finish the slides by Friday" becomes two tasks with the right days. Typing works too.
 - **Low energy? Start with five minutes.** Claude estimates how long each task takes. Tap 5 min, 15 min, 30 min or 1 h+ at the top of the board to see only tasks that size, and begin with a small one.
 - **Get back to the exact chat.** Plopboard lists the Claude Code and Codex conversations saved on your computer. Link one to a task, and one click opens it again.
 - **Finishing feels good.** Every task is a little character that plops in and rolls around. Finished work earns stars, and stars bring new friends. You never lose any.
@@ -64,7 +64,7 @@ Your board opens at http://localhost:4747. To look around with sample tasks firs
 - Your board is `~/.plopboard/board.json`, with the previous version next to it as `board.json.bak`. Linked chat titles are saved there too.
 - Only dictation can involve an online service, and only when you use it:
   - Your browser turns speech into text. Chrome may send the audio to Google unless the language is installed on your device.
-  - If Claude Code is installed, the text, today's date and your project names go to Claude, using your own plan. Claude gets no tools and the request is not saved as a chat. Start with `--no-ai` to sort on your computer with simple English rules instead.
+  - If Claude Code is installed, the text, today's date and your project names go to Claude, using your own plan. Claude gets no tools and the request is not saved as a chat. Start with `--no-ai` to sort on your computer with simple rules instead.
 
 The web version has no account and no server of ours either. What you add there stays in your browser.
 
@@ -76,7 +76,7 @@ The web version has no account and no server of ours either. What you add there 
 - **App updates.** Claude and Codex do not document how they store conversations or the links that open them, so an update can break this until Plopboard catches up. The code that reads them is in `lib/chats.js`.
 - **Tested on macOS with Chrome.** The board also passes our checks in the engines of Safari and Firefox. Windows and Linux are not tested yet.
 - **Time estimates** come from Claude Code when it is installed. Without it, a task counts as 15 minutes unless you say how long it takes. You can change the time on any task.
-- **Dictation** needs a browser with speech recognition, such as Chrome. If your microphone is silent, Plopboard tries another one, and you can pick one yourself under the smiley. In other browsers, type or use your computer's own dictation.
+- **Dictation** needs a browser with speech recognition, such as Chrome. Speak English, Chinese or Spanish. Plopboard starts with the one your system uses, and you can switch in the Add window. Take your time: nothing is added until you press **Add to my board**. If your microphone is silent, Plopboard tries another one, and you can pick one yourself under the smiley. In other browsers, type or use your computer's own dictation.
 - **Limits.** Dictation sorting stops at 6 requests a minute and 60 an hour, so a stuck page cannot use up your Claude plan. After that the simple rules take over.
 - **Options:** `--port 5000`, `--no-open`, `--no-ai`, `--demo`. Folders and the port can also be set in a `.env` file: see `.env.example`. There are no keys to fill in.
 - **Build it yourself.** `mac/build.sh` makes the Mac app and needs an official Node.js build and Apple's command line tools. `node web/build.js` makes the web version. `node --test` runs the tests.

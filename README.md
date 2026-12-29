@@ -8,9 +8,9 @@
 <p align="center"><b>Your work is scattered across Claude and Codex chats. Plopboard turns it into one happy little to-do board,<br>and every task takes you back to the exact chat behind it.</b></p>
 
 <p align="center">
-  <a href="https://LIVE-DEMO-URL"><b>Try the live demo</b></a> &nbsp;&nbsp;
+  <a href="https://byron-zhu.github.io/plopboard/"><b>Try the live demo</b></a> &nbsp;&nbsp;
   <a href="https://github.com/byron-zhu/plopboard/releases/latest"><b>Download for Mac</b></a> &nbsp;&nbsp;
-  <a href="media/plopboard-demo.mp4"><b>Watch the video</b></a> (31 seconds, with sound)
+  <a href="https://byron-zhu.github.io/plopboard/plopboard-demo.mp4"><b>Watch the video</b></a> (31 seconds, with sound)
 </p>
 
 <p align="center"><img src="media/plopboard-demo.gif" alt="Tasks fall onto the board as smiling characters, a 5-minute task is picked by time and finished, and one click opens the Codex chat behind a task" width="800"></p>
@@ -41,7 +41,7 @@ For Macs with Apple silicon and macOS 13.5 or later. Nothing else to install.
 
 ### From the source
 
-You need [Node.js](https://nodejs.org) 18 or later (22.13 or later reads Codex titles best). There are no packages to install.
+You need [Node.js](https://nodejs.org) 22.13 or later. There are no packages to install.
 
 ```bash
 git clone https://github.com/byron-zhu/plopboard.git
@@ -68,7 +68,7 @@ The live demo is a separate web page with sample tasks. What you change there st
 - **Works with chats on this computer.** Cloud tasks and chats on the Claude or ChatGPT websites are not listed. You can paste any https link into a task instead.
 - **Desktop and terminal.** Desktop app chats open in the app. For terminal chats, Plopboard copies the command that resumes them.
 - **App updates.** Claude and Codex do not document how they store conversations or the links that open them, so an update can break this until Plopboard catches up. The code that reads them is in `lib/chats.js`.
-- **Tested on macOS with Chrome.** Safari, Windows and Linux are not tested yet.
+- **Tested on macOS with Chrome.** The board also passes our checks in the engines of Safari and Firefox. Windows and Linux are not tested yet.
 - **Time estimates** come from Claude Code when it is installed. Without it, a task counts as 15 minutes unless you say how long it takes. You can change the time on any task.
 - **Dictation** needs a browser with speech recognition, such as Chrome. If your microphone is silent, Plopboard tries another one, and you can pick one yourself under the smiley. In other browsers, type or use your computer's own dictation.
 - **Limits.** Dictation sorting stops at 6 requests a minute and 60 an hour, so a stuck page cannot use up your Claude plan. After that the simple rules take over.

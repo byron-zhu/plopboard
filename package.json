@@ -12,6 +12,6 @@
   "type": "module",
   "bin": { "plopboard": "server.js" },
   "files": ["server.js", "lib", "index.html", "README.md", "LICENSE"],
-  "engines": { "node": ">=18" },
+  "engines": { "node": ">=22.13" },
   "scripts": { "start": "node server.js", "test": "node --test", "build:web": "node web/build.js" }
 }

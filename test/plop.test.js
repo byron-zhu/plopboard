@@ -28,12 +28,13 @@ await put('codex/sessions/2026/01/02/rollout-1.jsonl', [meta('codex-app-1', 'vsc
 await put('codex/sessions/2026/01/02/rollout-2.jsonl', [meta('codex-cli-1', 'cli'), ask('Terminal job')]);
 await put('codex/sessions/2026/01/02/rollout-3.jsonl', [meta('codex-sub-1', { subagent: 'x' }), ask('Hidden helper')]);
 
-// Stands in for Claude Code: repeats what it was asked, or fails on request.
-await fs.writeFile(fake, `#!${process.execPath}
-let s='';process.stdin.on('data',c=>s+=c).on('end',()=>{if(s.includes('FAIL'))return process.exit(1);console.log(JSON.stringify({is_error:false,structured_output:{tasks:[{title:s,args:process.argv.slice(2)}]}}))})`, { mode: 0o755 });
+// Small programs for the tests. The shell line in between also works when Node.js is in a folder with a space in its name.
+const program = async (file, js) => { await fs.writeFile(file + '.cjs', js); await fs.writeFile(file, `#!/bin/sh\nexec "${process.execPath}" "$0.cjs" "$@"\n`, { mode: 0o755 }); };
 
-await fs.writeFile(opener, `#!${process.execPath}
-const u=process.argv[2];if(u.includes('missing-app'))process.exit(1);require('fs').appendFileSync(${JSON.stringify(opened)},u+'\\n')`, { mode: 0o755 });
+// Stands in for Claude Code: repeats what it was asked, or fails on request.
+await program(fake, `let s='';process.stdin.on('data',c=>s+=c).on('end',()=>{if(s.includes('FAIL'))return process.exit(1);console.log(JSON.stringify({is_error:false,structured_output:{tasks:[{title:s,args:process.argv.slice(2)}]}}))})`);
+
+await program(opener, `const u=process.argv[2];if(u.includes('missing-app'))process.exit(1);require('fs').appendFileSync(${JSON.stringify(opened)},u+'\\n')`);
 
 const child = spawn(process.execPath, [new URL('../server.js', import.meta.url).pathname.replace(/%[0-9A-F]{2}(%[0-9A-F]{2})*/gi, decodeURIComponent), '--no-open', '--port', '4791'], { env });
 await new Promise((ok, no) => { child.stdout.once('data', ok); child.once('exit', () => no(new Error('did not start'))); });
@@ -99,6 +100,20 @@ test('a damaged board file falls back to the previous version', async () => {
   const r = await call('/api/board', { headers: me });
   assert.equal(r.code, 200); assert.deepEqual(r.json(), JSON.parse(good));
   assert.equal(await fs.readFile(f, 'utf8'), good); assert.match(await fs.readFile(f + '.damaged', 'utf8'), /"tas$/);
+  // With no usable backup the board starts empty, and the damaged file is kept.
+  for (const bad of ['', 'null', '[]', '{"rev":"x"}']) {
+    await fs.writeFile(f, bad); await fs.writeFile(f + '.bak', bad);
+    const e = await call('/api/board', { headers: me }); assert.equal(e.code, 200); assert.deepEqual(e.json(), { rev: '', data: null });
+    assert.equal(await fs.readFile(f + '.damaged', 'utf8'), bad);
+  }
+  await fs.writeFile(f, good); await fs.writeFile(f + '.bak', good);
+});
+
+test('says plainly when the port is taken or wrong', async () => {
+  const run = (...a) => new Promise(ok => { const p = spawn(process.execPath, ['server.js', '--no-open', ...a], { cwd: fileURLToPath(new URL('..', import.meta.url)), env, stdio: ['ignore', 'ignore', 'pipe'] }); let s = ''; p.stderr.on('data', d => s += d); p.on('close', code => ok([code, s.trim()])); });
+  assert.deepEqual(await run('--port', '4791'), [1, 'Plopboard is already running at http://localhost:4791']);
+  assert.deepEqual(await run('--demo', '--port', '4791'), [1, 'Port 4791 is busy. Try: node server.js --port 4792']);
+  for (const bad of ['abc', '70000', '80.5']) assert.deepEqual(await run('--port', bad), [1, 'The port should be a number, such as --port 5000']);
 });
 
 test('sorts notes with Claude, without giving it any tools', { skip: process.platform === 'win32' }, async () => {
@@ -133,6 +148,9 @@ test('the live demo is built with sample tasks only, and the app never counts vi
   const html = await page(), js = html.match(/<script>([\s\S]*?)<\/script>/)[1];
   assert.ok(html.includes('<html lang="en">')); assert.ok(html.includes('content="https://demo.example/og.png"'));
   assert.ok(html.includes(`script-src 'sha256-${createHash('sha256').update(js).digest('base64')}'; `)); assert.ok(html.includes("connect-src 'none'"));
+  // It also works below a folder, as on GitHub Pages: no address may start at the root of the site.
+  assert.equal(await build({ SITE_URL: 'https://name.example/plopboard/' }), 0); const sub = await page();
+  assert.ok(sub.includes('content="https://name.example/plopboard/og.png"')); assert.ok(sub.includes('<link rel="canonical" href="https://name.example/plopboard/">')); assert.doesNotMatch(sub, /(?:href|src)="\//);
   for (const t of [html, (await call('/')).text]) assert.doesNotMatch(t, /cloudflareinsights|googletagmanager|plausible|posthog/);
 });
 

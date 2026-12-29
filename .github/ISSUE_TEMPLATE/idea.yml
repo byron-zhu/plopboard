@@ -4,5 +4,5 @@ labels: [enhancement]
 body:
   - type: textarea
     id: idea
-    attributes: { label: What would you like, and when would you use it? }
+    attributes: { label: "What would you like, and when would you use it?" }
     validations: { required: true }

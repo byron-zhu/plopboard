@@ -25,16 +25,18 @@ const HEAD = {
 const pageHead = html => ({ 'content-security-policy': csp([...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`).join(' ')) });
 const send = (res, code, body, type = 'application/json', extra) => { res.writeHead(code, { ...HEAD, ...extra, 'content-type': type + '; charset=utf-8' }); res.end(type === 'application/json' ? JSON.stringify(body) : body); };
 
+const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
+const board = raw => { try { const b = JSON.parse(raw); return isObj(b?.data) && Array.isArray(b.data.tasks) ? { rev: String(b.rev || ''), data: b.data } : null; } catch { return null; } };
 const load = async () => {
   let raw; try { raw = await fs.readFile(FILE, 'utf8'); } catch (e) { if (e.code === 'ENOENT') return { rev: '', data: null }; throw e; }
-  try { return JSON.parse(raw); } catch {
-    // The file is damaged. Set it aside and go back to the previous version, so one bad file never locks anyone out.
-    const old = await fs.readFile(FILE + '.bak', 'utf8'), data = JSON.parse(old);
-    await fs.rename(FILE, FILE + '.damaged'); await fs.writeFile(FILE, old, { mode: 0o600 });
-    return data;
-  }
+  const now = board(raw); if (now) return now;
+  // The file is damaged. Set it aside and go back to the previous version, or to an empty board, so one bad file never locks anyone out.
+  const old = await fs.readFile(FILE + '.bak', 'utf8').catch(() => ''), last = board(old);
+  await fs.rename(FILE, FILE + '.damaged');
+  if (!last) return { rev: '', data: null };
+  await fs.writeFile(FILE, old, { mode: 0o600 });
+  return last;
 };
-const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
 let queue = Promise.resolve(), sorting = false;
 // Sorting uses the person's own Claude plan and opening starts an app, so a stuck page can never do either without end.
 const limits = { sort: [[6, 6e4], [60, 36e5]], open: [[20, 6e4]] }, used = { sort: [], open: [] };
@@ -118,7 +120,7 @@ server.on('error', async e => {
     if (await isPlop(port)) { ready(port); process.exit(0); }
     if (port < PORT + 20) return server.listen(++port, '127.0.0.1');
   }
-  console.error(e.code === 'EADDRINUSE' ? `Port ${PORT} is busy. Try: plopboard --port ${PORT + 1}` : e.message); process.exit(1);
+  console.error(e.code !== 'EADDRINUSE' ? e.message : !DEMO && await isPlop(PORT) ? `Plopboard is already running at http://localhost:${PORT}` : `Port ${PORT} is busy. Try: node server.js --port ${PORT + 1}`); process.exit(1);
 });
 server.on('listening', () => {
   if (APP) return ready(server.address().port);
@@ -127,4 +129,5 @@ server.on('listening', () => {
   if (process.argv.includes('--no-open')) return;
   launch(link);
 });
+if (!(Number.isInteger(PORT) && PORT >= 0 && PORT < 65536)) { console.error('The port should be a number, such as --port 5000'); process.exit(1); }
 server.listen(port, '127.0.0.1');

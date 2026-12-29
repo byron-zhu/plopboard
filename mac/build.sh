@@ -12,11 +12,11 @@ if otool -L "$NODE" | tail -n +2 | grep -qvE '^\s+(/usr/lib|/System)/'; then ech
 NOTICE="${NODE_LICENSE:-$(dirname "$NODE")/../LICENSE}"
 APP=dist/Plopboard.app; TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 rm -rf "$APP" "dist/Plopboard-mac-$NAME.zip"
-mkdir -p "$APP/Contents/"{MacOS,Helpers,Resources/app/lib} "$TMP/Plop.iconset"
+mkdir -p "$APP/Contents/"{MacOS,Helpers,Resources/app/{lib,web}} "$TMP/Plop.iconset"
 swiftc -O -target "$ARCH-apple-macos13.5" mac/main.swift -o "$APP/Contents/MacOS/Plopboard"
 swiftc mac/icon.swift -o "$TMP/icon" && "$TMP/icon" "$TMP/Plop.iconset" && iconutil -c icns "$TMP/Plop.iconset" -o "$APP/Contents/Resources/Plopboard.icns"
 cp "$NODE" "$APP/Contents/Helpers/node"
-cp server.js index.html package.json LICENSE "$APP/Contents/Resources/app/"; cp lib/*.js "$APP/Contents/Resources/app/lib/"
+cp server.js index.html package.json LICENSE "$APP/Contents/Resources/app/"; cp lib/*.js "$APP/Contents/Resources/app/lib/"; cp web/apple-touch-icon.png "$APP/Contents/Resources/app/web/"
 cp "$NOTICE" "$APP/Contents/Resources/Node.js-LICENSE.txt"
 cat > "$APP/Contents/Info.plist" <<P
 <?xml version="1.0" encoding="UTF-8"?>

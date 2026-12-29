@@ -7,6 +7,8 @@ import http from 'node:http';
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { addresses } from '../lib/phone.js';
+import { grid } from '../lib/qr.js';
 
 const root = await fs.mkdtemp(path.join(os.tmpdir(), 'plop-'));
 const put = async (p, v) => { const f = path.join(root, p); await fs.mkdir(path.dirname(f), { recursive: true }); await fs.writeFile(f, typeof v === 'string' ? v : v.map(x => JSON.stringify(x)).join('\n') + '\n'); };
@@ -47,13 +49,51 @@ const call = (p, { method = 'GET', headers = {}, body } = {}) => new Promise((ok
 const me = { 'x-plop': '1' };
 
 test('lists the right conversations with the right way to open them', async () => {
-  const l = (await call('/api/chats', { headers: me })).json(), by = n => l.find(c => c.name === n);
+  const r = (await call('/api/chats', { headers: me })).json(), l = r.chats, by = n => l.find(c => c.name === n);
   assert.deepEqual(l.map(c => c.name).sort(), ['Fix the flaky test please', 'From the app', 'Named by Claude', 'Speed up the build', 'Terminal job']);
   assert.equal(by('From the app').url, 'claude://claude.ai/epitaxy/local_11111111-aaaa');
   assert.equal(by('Fix the flaky test please').url, '');
   if (process.platform !== 'win32') assert.equal(by('Fix the flaky test please').cmd, "cd '/work/it'\\''s here' && claude --resume terminal-one");
   assert.equal(by('Speed up the build').url, 'codex://threads/codex-app-1');
   assert.match(by('Terminal job').cmd, /codex resume codex-cli-1$/);
+  assert.deepEqual(r.closed.map(c => c.key), ['Claude:local_22222222-bbbb']);
+});
+test('knows which chats wait for the person, and why', async () => {
+  const s = 'app/claude-code-sessions/a/b/local_', note = (id, title, cat, x = {}) => put(`${s}${id}.json`, JSON.stringify({ sessionId: 'local_' + id, title, cwd: '/work/app', lastActivityAt: Date.now() - 36e5, postTurnSummary: { status_category: cat, needs_action: 'Pick a  headline' }, ...x }));
+  await note('44444444-aaaa', 'Asks', 'blocked'); await note('44444444-bbbb', 'To review', 'review_ready'); await note('44444444-cccc', 'Finished', 'completed'); await note('44444444-dddd', 'Scheduled', 'blocked', { scheduledTaskId: 'x' }); await note('44444444-eeee', 'Odd', { a: 1 });
+  const l = (await call('/api/chats', { headers: me })).json().chats, by = n => { const c = l.find(c => c.name === n); return [c.state, c.next, c.job]; };
+  assert.deepEqual(by('Asks'), ['waiting', 'Pick a headline', false]); assert.deepEqual(by('To review'), ['waiting', 'Pick a headline', false]);
+  assert.deepEqual(by('Finished'), ['done', '', false]); assert.equal(by('Scheduled')[2], true); assert.equal(by('Odd')[0], '');
+  for (const x of 'abcde') await fs.rm(path.join(root, `${s}44444444-${x.repeat(4)}.json`));
+});
+test('writes the list in the language of the chats', async () => {
+  const { language } = await import('../lib/waiting.js');
+  assert.equal(language(['官网改版', '发票整理', 'Fix login']), 'Simplified Chinese'); assert.equal(language(['官網改版這個', '發票說明', 'Fix login']), 'Traditional Chinese');
+  assert.equal(language(['ログインの修正', '請求書の整理']), 'Japanese'); assert.equal(language(['로그인 수정']), 'Korean');
+  assert.match(language(['Fix login', 'Arregla el pago', '官网']), /^the language most/); assert.match(language([]), /^the language most/);
+});
+test('reads last replies only when asked, and only those', { skip: process.platform === 'win32' }, async () => {
+  const old = (await Date.now()) / 1000 - 7200, end = m => ({ type: 'event_msg', payload: { type: 'task_complete', last_agent_message: m } }), start = { type: 'event_msg', payload: { type: 'task_started' } };
+  const add = async (p, v) => { await put(p, v); await fs.utimes(path.join(root, p), old, old); };
+  await add('codex/sessions/2026/01/03/rollout-a.jsonl', [meta('codex-wait-1', 'vscode'), ask('Ship it'), start, end('All set. Should I merge it?')]);
+  await add('codex/sessions/2026/01/03/rollout-b.jsonl', [meta('codex-wait-2', 'vscode'), ask('Still running'), end('SECRET-OLD'), start]);
+  await add('claude/projects/p/terminal-wait.jsonl', [user('Set up the server'), { type: 'assistant', message: { content: [{ type: 'text', text: 'What is the address?' }] } }]);
+  await add('claude/projects/p/terminal-busy.jsonl', [user('Go on'), { type: 'assistant', message: { content: [{ type: 'text', text: 'SECRET-HALF' }] } }, user('One more thing')]);
+  const saw = path.join(root, 'saw'), was = await fs.readFile(fake + '.cjs', 'utf8');
+  await program(fake, `let s='';process.stdin.on('data',c=>s+=c).on('end',()=>{require('fs').appendFileSync(${JSON.stringify(saw)},s+process.argv.join(' ')+'\\n');const n=[...s.matchAll(/^Chat (\\d+)/gm)].map(m=>+m[1]),w=/^Projects on the board/m.test(s);if(w&&process.argv.includes('sonnet')&&s.includes('"busy"'))return process.exit(1);
+    console.log(JSON.stringify({is_error:false,structured_output:w?{tasks:[{chats:[n[0],n[0],77],title:'**Merge**  the page',note:'Say "merge".',project:'Website',min:900,priority:0,due:'soon',later:'yes'},{chats:[n[0]],title:'Twice',note:'',project:'',min:5,priority:2,due:'',later:false},{chats:[],title:'Nothing'},null],skip:[88]}:{chats:[...n.map(n=>({n,waiting:true,next:'Decide  now',min:900})),{n:99,waiting:true,next:'x',min:1},null]}}))})`);
+  const go = (since, headers = me, more = {}) => call('/api/review', { method: 'POST', headers, body: JSON.stringify({ since, ...more }) });
+  for (const bad of [null, 'x', -1]) assert.equal((await go(bad)).code, 400);
+  assert.equal((await go(0, {})).code, 403); assert.equal((await go(0, { ...me, origin: 'https://evil.example' })).code, 403);
+  const r = (await go(0, me, { projects: ['busy', 7, 'x'.repeat(90)], keys: [null, 'Codex:nobody'] })).json(), of = r.tasks.flatMap(t => t.chats.map(c => c.key));
+  assert.deepEqual([...of].sort(), ['Claude:terminal-wait', 'Codex:codex-wait-1']); assert.equal(new Set(of).size, of.length);
+  const { chats: _, ...first } = r.tasks[0]; assert.deepEqual(first, { title: 'Merge the page', note: 'Say "merge".', project: 'Website', min: 60, priority: 2, due: '', later: false });
+  assert.equal(r.tasks.length, 2); assert.equal(r.tasks[1].note, 'Decide now'); assert.equal(r.missed, 0);
+  const sent = await fs.readFile(saw, 'utf8'); assert.match(sent, /Should I merge it\?/); assert.doesNotMatch(sent, /SECRET/); assert.match(sent, /--tools {2}--strict-mcp-config/);
+  assert.match(sent, /--model sonnet/); assert.match(sent, /--model haiku[^\n]*\n[^]*--model haiku/); assert.ok(!sent.includes('x'.repeat(41)));
+  assert.deepEqual((await go(Date.now())).json().tasks, []);
+  assert.equal((await go(0)).code, 429);
+  await program(fake, was);
 });
 test('other websites cannot read or change anything', async () => {
   assert.equal((await call('/api/chats')).code, 403);
@@ -207,4 +247,53 @@ test('the Mac app mode reports its address, reuses a running board and stops wit
     const two = start(port); assert.equal(await link(two), url); assert.equal(await two.gone, 0);
     one.stdin.end(); assert.equal(await one.gone, 0);
   } finally { one.kill(); other.close(); }
+});
+
+test('a phone gets in with the key from the code, and only then', async () => {
+  const turn = (on, headers = me) => call('/api/phone', { method: 'POST', headers, body: JSON.stringify({ on }) });
+  assert.deepEqual((await call('/api/phone', { headers: me })).json(), { on: false, links: [] });
+  assert.equal((await turn(true, {})).code, 403); assert.equal((await turn(true, { ...me, origin: 'https://evil.example' })).code, 403); assert.equal((await turn('yes')).code, 400);
+  const r = (await turn(true)).json(); assert.equal(r.on, true);
+  const saved = JSON.parse(await fs.readFile(path.join(root, 'board/phone.json'), 'utf8')), { key, port } = saved; assert.ok(key.length >= 22);
+  assert.equal((await fs.stat(path.join(root, 'board/phone.json'))).mode & 0o077, 0);
+  for (const l of r.links) { assert.match(l.url, new RegExp(`^http://[\\w.-]+:${port}/p/${key}$`)); assert.ok(l.qr.size > 20 && /^[\d\sMhvz-]+$/.test(l.qr.path)); }
+  const away = (p, { headers = {}, method = 'GET', body } = {}) => fetch(`http://127.0.0.1:${port}${p}`, { method, headers, body }), mine = { ...me, 'x-plop-key': key };
+  const page = await away('/p/' + key), html = await page.text(); assert.equal(page.status, 200); assert.match(html, /<html lang="en" data-local data-phone>/); assert.match(html, /apple-touch-icon/);
+  const js = html.match(/<script>([\s\S]*?)<\/script>/)[1]; assert.ok(page.headers.get('content-security-policy').includes(createHash('sha256').update(js).digest('base64'))); assert.equal(page.headers.get('referrer-policy'), 'no-referrer');
+  assert.equal((await away('/apple-touch-icon.png')).headers.get('content-type'), 'image/png');
+  for (const p of ['/', '/p/', '/p/wrong', '/p/' + key.slice(1), '/p/' + key + 'x', '/index.html', '/p/../server.js']) { const x = await away(p); assert.equal(x.status, 404, p); assert.doesNotMatch(await x.text(), /<script|data-local/); }
+  assert.equal((await away('/api/board', { headers: mine })).status, 200); assert.equal((await away('/api/chats', { headers: mine })).status, 200);
+  for (const h of [{}, me, { 'x-plop-key': key }, { ...me, 'x-plop-key': 'x'.repeat(22) }, { ...me, 'x-plop-key': '' }, { ...mine, origin: 'https://evil.example' }]) assert.equal((await away('/api/board', { headers: h })).status, 403);
+  // Handing out the link, shutting the door and starting apps stay with the computer.
+  assert.equal((await away('/api/phone', { headers: mine })).status, 404); assert.equal((await away('/api/open', { method: 'POST', headers: mine, body: JSON.stringify({ url: 'codex://threads/codex-app-1' }) })).status, 404);
+  // The computer's own door does not take the key instead.
+  assert.equal((await call('/p/' + key)).code, 404); assert.equal((await call('/api/board', { headers: { ...mine, host: '192.168.0.9:4791' } })).code, 403);
+  // Both see the same board, and an unchanged one is not sent again.
+  const b = await (await away('/api/board', { headers: mine })).json(), data = { ...(b.data || {}), tasks: [...(b.data?.tasks || []), { id: 'from-phone', title: 'From the phone' }] };
+  assert.equal((await away('/api/board', { method: 'PUT', headers: mine, body: JSON.stringify({ rev: b.rev, data }) })).status, 200);
+  const now = (await call('/api/board', { headers: me })).json(); assert.ok(now.data.tasks.some(t => t.id === 'from-phone'));
+  assert.deepEqual(await (await away('/api/board', { headers: { ...mine, 'x-plop-rev': now.rev } })).json(), { rev: now.rev });
+  assert.equal((await turn(true)).json().links[0]?.url, r.links[0]?.url);
+  // Off means off, and the old link never works again.
+  assert.deepEqual((await turn(false)).json(), { on: false, links: [] }); await assert.rejects(away('/p/' + key)); await assert.rejects(fs.access(path.join(root, 'board/phone.json')));
+  await turn(true); const next = JSON.parse(await fs.readFile(path.join(root, 'board/phone.json'), 'utf8')); assert.notEqual(next.key, key);
+  assert.equal((await fetch(`http://127.0.0.1:${next.port}/p/${key}`)).status, 404); await turn(false);
+});
+test('the phone link survives a restart', async () => {
+  const dir = path.join(root, 'again'), start = () => { const p = spawn(process.execPath, ['server.js', '--no-open', '--port', '4793'], { cwd: fileURLToPath(new URL('..', import.meta.url)), env: { ...env, PLOP_HOME: dir }, stdio: ['ignore', 'pipe', 'ignore'] }); p.gone = new Promise(r => p.on('exit', r)); p.up = new Promise(r => p.stdout.once('data', r)); return p; };
+  const at = 'http://127.0.0.1:4793/api/phone', q = async o => (await fetch(at, { headers: me, ...o })).json(); let p = start(); await p.up;
+  try {
+    const one = await q({ method: 'POST', body: '{"on":true}' }), was = await fs.readFile(path.join(dir, 'phone.json'), 'utf8'); p.kill(); await p.gone; p = start(); await p.up;
+    const two = await q(); assert.equal(two.on, true); assert.deepEqual(two.links.map(l => l.url), one.links.map(l => l.url)); assert.equal(await fs.readFile(path.join(dir, 'phone.json'), 'utf8'), was);
+    await fs.writeFile(path.join(dir, 'phone.json'), '{"key":"../x","port":1}'); p.kill(); await p.gone; p = start(); await p.up; assert.equal((await q()).on, false);
+  } finally { p.kill(); }
+});
+test('only home network addresses go into the code', () => {
+  const a = (address, internal = false, family = 'IPv4') => ({ address, internal, family });
+  assert.deepEqual(addresses({ lo0: [a('127.0.0.1', true)], utun3: [a('10.8.0.2')], bridge100: [a('192.168.64.1')], en7: [a('172.20.1.5')], en0: [a('fe80::1', false, 'IPv6'), a('192.168.0.7')], eth0: [a('8.8.8.8')], wlan0: [a('10.0.0.4')] }), ['192.168.0.7', '172.20.1.5', '10.0.0.4']);
+});
+test('makes codes a camera can read', () => {
+  // Checked once with the reader built into macOS, then kept by its fingerprint.
+  const f = t => { const m = grid(t); return (m.length - 17) / 4 + ':' + createHash('sha256').update(m.map(r => r.join('')).join('')).digest('hex').slice(0, 12); };
+  assert.deepEqual(['http://192.168.0.7:4777/p/abcdefghijklmnopqrstuv', 'http://' + 'n'.repeat(63) + '.local:4777/p/abcdefghijklmnopqrstuv'].map(f), ['4:447c4f2d363a', '6:cf1bd944333f']); assert.throws(() => grid('x'.repeat(214)));
 });

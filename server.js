@@ -8,8 +8,10 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { chats } from './lib/chats.js';
 import { findClaude, sortNotes } from './lib/sort.js';
+import { review } from './lib/waiting.js';
+import { phone } from './lib/phone.js';
 
-const PAGE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'index.html');
+const HOME = path.dirname(fileURLToPath(import.meta.url)), PAGE = path.join(HOME, 'index.html'), ICON = path.join(HOME, 'web/apple-touch-icon.png');
 const DIR = process.env.PLOP_HOME || path.join(os.homedir(), '.plopboard'), FILE = path.join(DIR, 'board.json');
 const arg = k => { const i = process.argv.indexOf(k); return i < 0 ? '' : process.argv[i + 1] || ''; };
 const PORT = Number(arg('--port') || process.env.PORT || 4747), DEMO = process.argv.includes('--demo'), AI = !process.argv.includes('--no-ai'), APP = process.argv.includes('--app');
@@ -22,8 +24,10 @@ const HEAD = {
   'cross-origin-resource-policy': 'same-origin', 'cross-origin-opener-policy': 'same-origin',
   'permissions-policy': 'microphone=(self), camera=(), geolocation=(), payment=(), usb=(), display-capture=()', 'cache-control': 'no-store'
 };
-const pageHead = html => ({ 'content-security-policy': csp([...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`).join(' ')) });
-const send = (res, code, body, type = 'application/json', extra) => { res.writeHead(code, { ...HEAD, ...extra, 'content-type': type + '; charset=utf-8' }); res.end(type === 'application/json' ? JSON.stringify(body) : body); };
+// A phone reaches the page over plain http at home, where browsers ignore this one header and complain about it.
+const PLAIN = Object.fromEntries(Object.entries(HEAD).filter(([k]) => k !== 'cross-origin-opener-policy'));
+const pageHead = (html, pics = '') => ({ 'content-security-policy': csp([...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`).join(' ')).replace('img-src', 'img-src' + pics) });
+const send = (res, code, body, type = 'application/json', extra) => { res.writeHead(code, { ...(res.plain ? PLAIN : HEAD), ...extra, 'content-type': type + '; charset=utf-8' }); res.end(type === 'application/json' ? JSON.stringify(body) : body); };
 
 const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
 const board = raw => { try { const b = JSON.parse(raw); return isObj(b?.data) && Array.isArray(b.data.tasks) ? { rev: String(b.rev || ''), data: b.data } : null; } catch { return null; } };
@@ -37,10 +41,12 @@ const load = async () => {
   await fs.writeFile(FILE, old, { mode: 0o600 });
   return last;
 };
-let queue = Promise.resolve(), sorting = false;
+const words = (l, n, max) => (Array.isArray(l) ? l : []).filter(x => typeof x === 'string').slice(0, n).map(x => x.slice(0, max));
+let queue = Promise.resolve(), sorting = false, running = null, kept = null;
 // Sorting uses the person's own Claude plan and opening starts an app, so a stuck page can never do either without end.
-const limits = { sort: [[6, 6e4], [60, 36e5]], open: [[20, 6e4]] }, used = { sort: [], open: [] };
+const limits = { sort: [[6, 6e4], [60, 36e5]], review: [[2, 6e4], [8, 36e5]], open: [[20, 6e4]] }, used = { sort: [], review: [], open: [] };
 const allow = k => { const n = Date.now(), l = used[k] = used[k].filter(t => n - t < 36e5); if (limits[k].some(([max, ms]) => l.filter(t => n - t < ms).length >= max)) return false; l.push(n); return true; };
+const fresh = k => !!k && Date.now() - k.at < 6e5;
 const save = (rev, data) => queue = queue.catch(() => {}).then(async () => {
   const cur = await load();
   if (cur.rev !== rev) return { code: 409, body: cur };
@@ -65,12 +71,26 @@ const launch = link => new Promise(ok => {
   c.on('error', () => { clearTimeout(t); ok(false); }).on('exit', code => { clearTimeout(t); ok(code === 0); }).unref();
 });
 
-const server = http.createServer(async (req, res) => {
+// What a phone may ask for. Opening apps on the computer and handing out the link stay with the computer.
+const PHONE = ['/api/board', '/api/chats', '/api/sort', '/api/review'];
+const GONE = '<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Plopboard</title><body style="font:17px/1.6 -apple-system,sans-serif;max-width:24em;margin:20vh auto;padding:0 24px;color:#241a17;background:#faf6f1"><h1 style="font-size:26px;line-height:1.25">This link has stopped working</h1><p>Open Plopboard on your computer, choose <b>Use on your phone</b> and scan the new code.</p>';
+const handler = away => async (req, res) => {
+  res.plain = away;
   try {
-    // Only this computer, only this page: other websites cannot read the board or your conversation titles.
-    const port = server.address().port, hosts = [`127.0.0.1:${port}`, `localhost:${port}`];
-    if (!hosts.includes(req.headers.host)) return send(res, 403, { error: 'Forbidden' });
+    // Only this computer, only this page: other websites cannot read the board or your conversation titles. A phone needs the key from the code instead.
+    const port = req.socket.localPort, hosts = away ? [req.headers.host] : [`127.0.0.1:${port}`, `localhost:${port}`];
+    if (!req.headers.host || !hosts.includes(req.headers.host)) return send(res, 403, { error: 'Forbidden' });
     const url = new URL(req.url, 'http://localhost').pathname;
+    if (away) {
+      if (url === '/apple-touch-icon.png' && req.method === 'GET') { const pic = await fs.readFile(ICON); res.writeHead(200, { ...PLAIN, 'content-type': 'image/png' }); return res.end(pic); }
+      if ((url === '/' || url.startsWith('/p/')) && req.method === 'GET') {
+        if (!door.lets(url.slice(3))) return send(res, 404, GONE, 'text/html');
+        const page = await fs.readFile(PAGE, 'utf8');
+        return send(res, 200, page.replace('<html lang="en">', '<html lang="en" data-local data-phone>').replace('</title>', '</title>\n<link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Plopboard"><meta name="mobile-web-app-capable" content="yes">'), 'text/html', pageHead(page, " 'self'"));
+      }
+      if (!PHONE.includes(url)) return send(res, 404, { error: 'Not found' });
+      if (!door.lets(req.headers['x-plop-key'])) return send(res, 403, { error: 'Forbidden' });
+    }
     if (url === '/' && req.method === 'GET') {
       const page = await fs.readFile(PAGE, 'utf8');
       return send(res, 200, DEMO ? page : page.replace('<html lang="en">', '<html lang="en" data-local>'), 'text/html', pageHead(page));
@@ -78,22 +98,49 @@ const server = http.createServer(async (req, res) => {
     if (!url.startsWith('/api/') || DEMO) return send(res, 404, { error: 'Not found' });
     const origin = req.headers.origin;
     if (req.headers['x-plop'] !== '1' || (origin && !hosts.some(h => origin === 'http://' + h))) return send(res, 403, { error: 'Forbidden' });
-    if (url === '/api/board' && req.method === 'GET') return send(res, 200, await (queue = queue.catch(() => {}).then(load)));
+    if (url === '/api/board' && req.method === 'GET') {
+      const b = await (queue = queue.catch(() => {}).then(load));
+      return send(res, 200, b.rev && b.rev === req.headers['x-plop-rev'] ? { rev: b.rev } : b);
+    }
+    if (url === '/api/phone' && req.method === 'GET') return send(res, 200, await door.state());
+    if (url === '/api/phone' && req.method === 'POST') {
+      const b = await body(req);
+      if (typeof b?.on !== 'boolean') return send(res, 400, { error: 'Bad request' });
+      try { await door.set(b.on); } catch (e) { console.error(e.message); return send(res, 503, { error: 'Could not open the door' }); }
+      return send(res, 200, await door.state());
+    }
     if (url === '/api/board' && req.method === 'PUT') {
       const b = await body(req);
       if (!isObj(b) || typeof b.rev !== 'string' || !isObj(b.data) || !Array.isArray(b.data.tasks)) return send(res, 400, { error: 'Bad board' });
       const r = await save(b.rev, b.data);
       return send(res, r.code, r.body);
     }
-    if (url === '/api/sort' && req.method === 'GET') return send(res, 200, { claude: AI && !!findClaude() });
+    if (url === '/api/sort' && req.method === 'GET') return send(res, 200, { claude: AI && !!findClaude(), busy: !!running || fresh(kept) });
     if (url === '/api/sort' && req.method === 'POST') {
       const b = await body(req), notes = typeof b?.notes === 'string' ? b.notes.trim().slice(0, 4000) : '';
       if (!notes || !/^\d{4}-\d\d-\d\d$/.test(b.today) || isNaN(new Date(b.today))) return send(res, 400, { error: 'Bad notes' });
       if (!AI || sorting) return send(res, 503, { error: 'Not available' });
       if (!allow('sort')) return send(res, 429, { error: 'Too many requests. Wait a minute.' });
       sorting = true;
-      try { return send(res, 200, { tasks: await sortNotes({ notes, today: b.today, projects: (Array.isArray(b.projects) ? b.projects : []).filter(x => typeof x === 'string').slice(0, 30).map(x => x.slice(0, 40)) }) }); }
+      try { return send(res, 200, { tasks: await sortNotes({ notes, today: b.today, projects: words(b.projects, 30, 40) }) }); }
       catch (e) { return send(res, 503, { error: e.message }); } finally { sorting = false; }
+    }
+    // Writes waiting chats up as tasks. The page names chats and a date; what text is read is decided here.
+    // A page that was reloaded or closed meanwhile joins the work that is still going, or picks up the list it missed.
+    if (url === '/api/review' && req.method === 'POST') {
+      const b = await body(req);
+      if (!Number.isFinite(b?.since) || b.since < 0) return send(res, 400, { error: 'Bad date' });
+      if (!AI) return send(res, 503, { error: 'Not available' });
+      if (fresh(kept) && kept.since <= b.since) { const r = kept.result; kept = null; return send(res, 200, r); }
+      if (running && running.since > b.since) return send(res, 503, { error: 'Not available' });
+      if (!running) {
+        if (!allow('review')) return send(res, 429, { error: 'Too many requests. Wait a minute.' });
+        const job = running = { since: b.since }; kept = null;
+        job.done = review({ since: b.since, keys: words(b.keys, 200, 100), projects: words(b.projects, 30, 40) }).finally(() => { running = null; });
+      }
+      const job = running;
+      try { const r = await job.done; if (res.destroyed) { if (!job.sent) kept = { since: job.since, result: r, at: Date.now() }; return; } job.sent = true; kept = null; return send(res, 200, r); }
+      catch (e) { if (!res.destroyed) send(res, 503, { error: e.message, why: e.why || '' }); return; }
     }
     if (url === '/api/open' && req.method === 'POST') {
       const b = await body(req);
@@ -109,7 +156,8 @@ const server = http.createServer(async (req, res) => {
     // The rest of an oversized upload is never read, so this connection must not be used again.
     if (!res.headersSent) send(res, known ? e.code : 500, { error: known ? e.message : 'Something went wrong' }, undefined, e.code === 413 ? { connection: 'close' } : {});
   }
-});
+};
+const server = http.createServer(handler(false)), door = phone({ dir: DIR, first: PORT + 30, handle: handler(true) });
 // The Mac app (mac/) starts this file with --app: it reads PLOP_URL, opens the browser itself, and closing its pipe stops the server.
 const ready = port => console.log(`PLOP_URL http://localhost:${port}`);
 const isPlop = async port => { try { const t = await (await fetch(`http://127.0.0.1:${port}/`, { signal: AbortSignal.timeout(2000) })).text(); return t.includes('data-local') && t.includes('<title>Plopboard</title>'); } catch { return false; } };
@@ -123,6 +171,7 @@ server.on('error', async e => {
   console.error(e.code !== 'EADDRINUSE' ? e.message : !DEMO && await isPlop(PORT) ? `Plopboard is already running at http://localhost:${PORT}` : `Port ${PORT} is busy. Try: node server.js --port ${PORT + 1}`); process.exit(1);
 });
 server.on('listening', () => {
+  if (!DEMO) door.resume().catch(e => console.error(e.message));
   if (APP) return ready(server.address().port);
   const link = `http://localhost:${server.address().port}`;
   console.log(`Plopboard is running at ${link}${DEMO ? ' (demo, sample data only)' : `\nYour board is saved in ${FILE}`}\nPress Ctrl+C to stop.`);

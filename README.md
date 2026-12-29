@@ -19,10 +19,12 @@
 
 ## Why you will like it
 
+- **It fills itself.** Open the Mac app, say yes once, and Claude Code reads the last reply of your Claude and Codex chats from the last two months and writes up what is waiting for you: one plain task per matter, sorted by project, with the details underneath. Each task is checked off once its chat is finished.
 - **Say it once.** Tap Add, talk, and press **Add to my board** when it reads right. "Email Sam the invoice tomorrow and finish the slides by Friday" becomes two tasks with the right days. Typing works too.
 - **Low energy? Start with five minutes.** Claude estimates how long each task takes. Tap 5 min, 15 min, 30 min or 1 h+ at the top of the board to see only tasks that size, and begin with a small one.
 - **Get back to the exact chat.** Plopboard finds the Claude Code and Codex conversations on your computer by itself. There is nothing to connect or sign in to. Press **Link a chat** on a task, pick one, and one click opens it again.
 - **Finishing feels good.** Every task is a little character that plops in and rolls around. Finished work earns stars, and stars bring new friends. You never lose any.
+- **On your phone too.** Choose **Use on your phone**, scan the code, and the same board opens on your phone or tablet over your own Wi-Fi. Tick something off on one and it is done on the other.
 - **Yours alone.** No account, no analytics and no server of ours. Your board is one file on your computer.
 
 | Your days, planned around the time you have | Your AI chats, in one list |
@@ -60,12 +62,14 @@ Your board opens at http://localhost:4747. To look around with sample tasks firs
 
 ## Privacy
 
-- The app runs only on your computer and answers only to your computer. The page's security policy stops it from contacting any other site.
-- It reads the titles, folder names and times of your conversations. A chat without a title is named after its first request. It never changes a conversation.
+- The app runs only on your computer and answers only to your computer, until you turn on **Use on your phone**. The page's security policy stops it from contacting any other site.
+- **Use on your phone** opens a second door for devices on your network. It is off by default, and only a link with a long random key gets in. Whoever has that link can see and change your board, so treat the code like a password. The connection stays inside your network but is not encrypted, so use it on Wi-Fi you trust. **Turn off** closes the door and the old link stops working.
+- It reads the titles, folder names and times of your conversations and, where the Claude app noted it, whether a chat is waiting for you and for what. A chat without a title is named after its first request. It never changes a conversation.
 - Your board is `~/.plopboard/board.json`, with the previous version next to it as `board.json.bak`. Linked chat titles are saved there too.
-- Only dictation can involve an online service, and only when you use it:
+- Two things can involve an online service, and only when you use them. The first is adding tasks:
   - Your browser turns speech into text. Chrome may send the audio to Google unless the language is installed on your device.
   - If Claude Code is installed, the text, today's date and your project names go to Claude, using your own plan. Claude gets no tools and the request is not saved as a chat. Start with `--no-ai` to sort on your computer with simple rules instead.
+- The second is writing your chats up as tasks. Plopboard asks first. If you agree, the titles, folder names and dates of your recent chats and the last reply of each go to Claude, using your own plan: once at the start, then only for chats that changed. You can turn this off on the Chats page.
 
 The web version has no account and no server of ours either. What you add there stays in your browser.
 
@@ -74,6 +78,8 @@ The web version has no account and no server of ours either. What you add there 
 
 - **Works with chats on this computer.** Cloud tasks and chats on the Claude or ChatGPT websites are not listed. You can paste any https link into a task instead.
 - **Desktop and terminal.** Desktop app chats open in the app. For terminal chats, Plopboard copies the command that resumes them.
+- **Waiting chats** are judged and written up by Claude, so now and then one is wrong. Without Claude Code, or if you skip this step, they come in under their own names. Delete it and it does not come back. Something you already finished elsewhere can still show up, because Plopboard only sees the chat. A chat shows up after half an hour of quiet, so the ones you are busy with stay out of the way. Only the app does this, not the web version.
+- **Phones and tablets** show the board of your computer, so it has to be awake, with Plopboard running, on the same Wi-Fi. Chats still open on the computer only. To speak a task, use the microphone on the phone's keyboard.
 - **App updates.** Claude and Codex do not document how they store conversations or the links that open them, so an update can break this until Plopboard catches up. The code that reads them is in `lib/chats.js`.
 - **Tested on macOS with Chrome.** The board also passes our checks in the engines of Safari and Firefox. Windows and Linux are not tested yet.
 - **Time estimates** come from Claude Code when it is installed. Without it, a task counts as 15 minutes unless you say how long it takes. You can change the time on any task.

@@ -55,10 +55,10 @@ ul.card{padding:6px 0}
 .row.ok .plop-dot .sh{width:18px;height:18px;opacity:.5}.row.ok .tx b{color:var(--soft)}
 .chat{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:44px;padding:0 16px;border-radius:22px;background:var(--fill);color:var(--ink);text-decoration:none;font-size:14px}
 .chat span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.chat em{flex:none}
-.go svg,.chat svg{width:21px;height:21px}.go .sp,.chat .sp{fill:currentColor;stroke:none}.chat svg,.chat em{color:var(--go)}.chat em{font-weight:600}
+.go svg,.chat svg{width:21px;height:21px}.go .sp,.chat .sp{fill:currentColor;stroke:none}.chat svg,.chat em{color:var(--go)}.chat em{font-weight:600}.chat.far{color:var(--soft)}.chat.far svg{color:inherit}
 .now .chat{margin-top:14px}.now .chat+.btns{margin-top:10px}.chats{display:grid;justify-items:start;gap:8px}.chats:empty{display:none}
-.none,.foot{color:var(--soft);font-size:14px}.none{padding:12px 18px}.foot{display:flex;flex-wrap:wrap;gap:6px 18px;margin:28px 4px 0;font-size:13px}.foot a{color:inherit;text-underline-offset:3px}.foot a:hover{color:var(--ink)}
-@media(min-width:1180px){.foot .fb{position:fixed;right:24px;bottom:18px;z-index:2;text-decoration:none}.foot a:hover{text-decoration:underline}}
+.none,.foot{color:var(--soft);font-size:14px}.none{padding:12px 18px}.foot{display:flex;flex-wrap:wrap;gap:6px 18px;margin:28px 4px 0;font-size:13px}.foot a{color:inherit;text-underline-offset:3px}.foot a:hover,.foot button:hover{color:var(--ink)}.foot button{display:inline-flex;align-items:center;gap:6px;min-height:0;font-size:inherit}.foot button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linecap:round}.tel p{color:var(--soft)}.tel .btns{margin-top:18px}.tel ol{margin:16px 0 12px;padding-left:22px}.tel li{margin:6px 0}.tel li::marker{color:var(--soft)}.tel .how{font-size:13px;line-height:1.55}.tel .btns+.how{margin-top:14px}.qr{display:block;width:min(232px,70vw);margin:4px auto 0;border-radius:18px;background:#fff}.qr path{fill:#17120f}
+@media(min-width:1180px){.foot .fb{position:fixed;right:24px;bottom:18px;z-index:2;text-decoration:none}.foot #ph{position:fixed;right:24px;bottom:46px;z-index:2}.foot a:hover{text-decoration:underline}}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{min-height:44px;padding:0 14px;border-radius:22px;font-size:14px;color:var(--soft);text-align:center;white-space:nowrap}
 .seg button[aria-pressed=true]{background:light-dark(#e9e9ee,#34343e);color:var(--ink);font-weight:500}
@@ -213,8 +213,9 @@ nav em{font-style:normal;font-weight:500;margin-left:5px;color:var(--soft);font-
 .fit .seg{flex:1;flex-wrap:nowrap;gap:4px}.now ul{margin:-4px calc(-1*var(--px)) -10px}.now .none{padding:4px 0 10px}
 @media(min-width:900px){.now{--px:32px}.fit{margin:-14px -10px 18px}}
 
-#web{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin:0 0 26px;color:var(--soft);font-size:15px;line-height:1.5}#web p{flex:1 1 300px}#web a{color:inherit;text-underline-offset:3px}#web a:hover{color:var(--ink)}#web .sec{background:var(--card);color:var(--ink);box-shadow:0 2px 10px rgb(60 40 20/.07)}@media(hover:hover){#web .sec:hover{background:var(--fill)}}
+#web,#tip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin:0 0 26px;color:var(--soft);font-size:15px;line-height:1.5}#web p,#tip p{flex:1 1 300px;max-width:62ch}#tip>div{display:flex;flex-wrap:wrap;gap:6px}#web[hidden],#tip[hidden]{display:none}#tip b{display:block;color:var(--ink);font-weight:600}#web a{color:inherit;text-underline-offset:3px}#web a:hover{color:var(--ink)}#web .sec,#tip .sec{background:var(--card);color:var(--ink);box-shadow:0 2px 10px rgb(60 40 20/.07)}@media(hover:hover){#web .sec:hover,#tip .sec:hover{background:var(--fill)}}.sw{display:flex;align-items:flex-start;gap:12px;min-height:44px;padding:10px 0;font-size:15px;line-height:1.5}.sw input{flex:none;width:20px;height:20px;min-height:0;margin:1px 0 0;accent-color:#2a5fe6}.sw b{font-weight:600}.sw span{color:var(--soft);display:block;font-size:14px;font-weight:400}#autos{margin:0 0 14px}#autos:empty{display:none}
 @media(max-width:899px){.fit>span{display:none}.fit .seg button{flex:1 1 auto;padding:0 6px}}
+#h{text-wrap:balance}
 </style>
 </head>
 <body data-tab="today">
@@ -227,6 +228,7 @@ nav em{font-style:normal;font-weight:500;margin-left:5px;color:var(--soft);font-
 </nav>
 <main class="wrap">
   <div id="web" hidden></div>
+  <div id="tip" role="status" hidden></div>
   <section class="view" id="v-today">
     <header class="head"><div><p class="sub" id="stamp"></p><h1 id="h">Loading</h1></div></header>
     <button type="button" id="lv" hidden><svg id="lvs" viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0-46L13-16L45-13L21 9L28 41L0 24L-28 41L-21 9L-45-13L-13-16Z"/></svg><span id="lvn"></span><span class="bar"><i id="lvb"></i></span><span id="lvt"></span></button>
@@ -253,6 +255,7 @@ nav em{font-style:normal;font-weight:500;margin-left:5px;color:var(--soft);font-
   <section class="view" id="v-chats">
     <p class="vh" role="heading" aria-level="1">Your AI chats</p>
     <p class="tot" id="ct"></p>
+    <div id="autos"></div>
     <div class="find"><input id="cq" type="search" placeholder="Search chats" aria-label="Search chats"><select id="ca" aria-label="Filter by app"><option value="">All apps</option><option>Claude</option><option>Codex</option></select></div>
     <div id="convs"></div>
   </section>
@@ -266,10 +269,10 @@ nav em{font-style:normal;font-weight:500;margin-left:5px;color:var(--soft);font-
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const LOCAL=document.documentElement.hasAttribute('data-local'),WEB=document.documentElement.hasAttribute('data-web'),APP='Plopboard',REPO='https://github.com/byron-zhu/plopboard';
+const LOCAL=document.documentElement.hasAttribute('data-local'),WEB=document.documentElement.hasAttribute('data-web'),AWAY=document.documentElement.hasAttribute('data-phone'),HERE=AWAY?'your computer':'this computer',APP='Plopboard',REPO='https://github.com/byron-zhu/plopboard';
 const TIER=[['1','Do first'],['2','Important'],['3','No rush']],MINS=[5,10,15,20,30,45,60,90,120,180];
-const BLANK={tasks:[],wins:{},game:{},prefs:{}};
-let state=BLANK,rev='',tasks=[],prefs={},wins={},game={},convs=[],SHOW=[],loaded=false,cur=null,timer,far=false,many=30;
+const BLANK={tasks:[],wins:{},game:{},prefs:{},seen:{}};
+let state=BLANK,rev='',tasks=[],prefs={},wins={},game={},convs=[],closed=[],SHOW=[],loaded=false,cur=null,timer,far=false,many=30;
 const f={tab:'today',by:'line',fit:0,q:'',cq:'',app:''},opened=new Set();
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
 try{const s=JSON.parse(store.get('plop-view')||'{}');if(['today','plan','all','chats'].includes(s.tab))f.tab=s.tab;if(['line','tier'].includes(s.by))f.by=s.by}catch{}
@@ -293,7 +296,9 @@ const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString
 const REST='Everything else',lineOf=t=>t.line||REST,lines=()=>[...new Set(tasks.map(t=>t.line).filter(Boolean))];
 
 /* Storage: a JSON file on this computer through the local app, or this browser on the web. */
-const api=async(p,o={})=>{const r=await fetch('/api/'+p,{...o,headers:{'x-plop':'1','content-type':'application/json'}});if(!r.ok&&r.status!==409)throw new Error('HTTP '+r.status);return[r.status,await r.json()]};
+/* On a phone the page came with a key in its address, and shows it with every request. */
+const PASS=AWAY?{'x-plop-key':location.pathname.split('/')[2]||''}:{};
+const api=async(p,o={})=>{const r=await fetch('/api/'+p,{...o,headers:{'x-plop':'1','content-type':'application/json',...PASS,...o.headers}});if(!r.ok&&r.status!==409)throw Object.assign(new Error('HTTP '+r.status),{why:(await r.json().catch(()=>({}))).why});return[r.status,await r.json()]};
 const adopt=(data,r)=>{state={...structuredClone(BLANK),...(data||{})};rev=r;({tasks,prefs,wins,game}=state);if(!LOCAL)convs=prefs.own?[]:SHOW};
 const KEY='plop-web',saved=()=>{try{const s=JSON.parse(store.get(KEY));return Array.isArray(s?.tasks)?s:null}catch{return null}};
 let chain=Promise.resolve();
@@ -309,8 +314,8 @@ const commit=fn=>chain=chain.catch(()=>{}).then(async()=>{
   }
   throw new Error('conflict');
 });
-async function pull(){if(!LOCAL){const s=saved();if(s&&loaded&&JSON.stringify(s)!==JSON.stringify(state)){adopt(s,'');draw()}return}const[,r]=await api('board');if(r.rev!==rev||!loaded){adopt(r.data,r.rev);draw()}}
-async function look4(){if(!LOCAL)return;try{const[,l]=await api('chats'),s=JSON.stringify(l);if(s===look4.last)return;look4.last=s;convs=l;if(loaded&&!$('dlg').open)draw()}catch{}}
+async function pull(){if(!LOCAL){const s=saved();if(s&&loaded&&JSON.stringify(s)!==JSON.stringify(state)){adopt(s,'');draw()}return}const at=rev,[,r]=await api('board',{headers:{'x-plop-rev':loaded?at:''}});if(at===rev&&(r.rev!==at||!loaded)&&'data'in r){adopt(r.data,r.rev);draw()}}
+async function look4(){if(!LOCAL)return;try{const[,l]=await api('chats'),s=JSON.stringify(l);if(s!==look4.last){look4.last=s;({chats:convs,closed}=l);if(loaded&&!$('dlg').open)draw()}await sync()}catch{}}
 
 /* Planning: due and pinned things first, then by priority and date, within the time you have each day. */
 function schedule(){
@@ -343,8 +348,9 @@ const fresh=c=>{const n=convs.find(x=>x.key===c.key);return n?{...c,...n}:c};
 const links=t=>(Array.isArray(t.links)?t.links:[]).filter(c=>c&&(safe(c.url)||c.cmd)).map(fresh);
 const busy=c=>c.at&&Date.now()-c.at<9e4;
 const ago=c=>{const m=(Date.now()-c.at)/6e4;return busy(c)?'Active now':m<60?Math.round(m)+' min ago':m<1440?Math.round(m/60)+' h ago':m<10080?Math.round(m/1440)+' d ago':md(ymd(new Date(c.at)))};
-const jump=(c,cls,inner)=>{const h=safe(c.url),a=`class="${cls}" data-chat="${esc(c.key)}" aria-label="${h?'Open':'Copy the command to resume'} ${esc(c.app)} chat: ${esc(c.name)}"`;return h&&(LOCAL||h.startsWith('https'))?`<a ${a} href="${esc(h)}"${h.startsWith('https')?' target="_blank" rel="noopener noreferrer"':''}>${inner}</a>`:`<button type="button" ${a}>${inner}</button>`};
-const pill=c=>jump(c,'chat',`${safe(c.url)?BUB:COPY}<span>${esc(c.name)}</span><em>${safe(c.url)?'Open in '+esc(c.app):'Copy command'}</em>`);
+const jump=(c,cls,inner)=>{const h=safe(c.url),a=`class="${cls}" data-chat="${esc(c.key)}" aria-label="${AWAY&&!h.startsWith('https')?'On your computer:':h?'Open':'Copy the command to resume'} ${esc(c.app)} chat: ${esc(c.name)}"`;return h&&(LOCAL&&!AWAY||h.startsWith('https'))?`<a ${a} href="${esc(h)}"${h.startsWith('https')?' target="_blank" rel="noopener noreferrer"':''}>${inner}</a>`:`<button type="button" ${a}>${inner}</button>`};
+const LAPTOP='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.500" y="5" width="15" height="10.500" rx="2"/><path d="M2.500 19h19"/></svg>';
+const pill=c=>AWAY&&!safe(c.url).startsWith('https')?jump(c,'chat far',`${LAPTOP}<span>${esc(c.name)}</span>`):jump(c,'chat',`${safe(c.url)?BUB:COPY}<span>${esc(c.name)}</span><em>${safe(c.url)?'Open in '+esc(c.app):'Copy command'}</em>`);
 const tick=k=>`<svg class="tick${k?' pale':''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 12.500l3.800 3.800 7.400-8.300"/></svg>`;
 const row=(t,x='',bare)=>`<li class="row"><button class="ck" data-ok="${esc(t.id)}" title="Mark as done" aria-label="Done: ${esc(t.title)}">${bare?'<i class="ring"></i>':mini(t,34)}${tick(!bare&&INKS[look(t)[0]][2])}</button><button class="tx" data-id="${esc(t.id)}"><b>${esc(t.title)}</b><span>${bits(dur(est(t)),bare?'':esc(t.line),x||dueText(t))}</span></button></li>`;
 const off=(t,s='',ok)=>`<li class="row off${ok?' ok':''}"><i class="plop-dot" style="--c:${col(t.line)}">${ok?mini(t,28,1):''}</i><button class="tx" data-id="${esc(t.id)}"><b>${esc(t.title)}</b><span>${bits(...[].concat(s))}</span></button></li>`;
@@ -565,7 +571,115 @@ function draw(){
   for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id==='v-'+f.tab);
   for(const b of document.querySelectorAll('nav [data-tab]'))b.dataset.tab===f.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
   if(!loaded)return;
-  const S=schedule();paint(S);count();today(S);plan(S);allv();chatv();strip();hello();if(f.tab==='today')drop(S);
+  const S=schedule();paint(S);count();tip();today(S);plan(S);allv();chatv();strip();hello();if(f.tab==='today')drop(S);
+}
+/* Chats that wait for their person come onto the board by themselves, and leave it once the chat is finished.
+   The Claude app notes which ones wait. For the others, Claude Code can read the last reply, but only after a clear yes. */
+const RECENT=60*864e5,SETTLE=18e5;let ai=false,underway=false,syncing=false,reading=false,tried=0;
+const linkOf=({key,app,name,url,cmd,folder})=>({key,app,name,url,cmd,folder});
+const taskOf=(c,x)=>({id:uid(),at:now(),doneAt:'',title:c.name,note:'',line:c.folder||'',due:'',min:15,tier:2,status:'todo',start:'',pin:'',links:[linkOf(c)],...x});
+/* Until Claude has written a chat up, its task keeps short words of its own: the next step if that reads like one, else the name of the chat. */
+const neat=x=>String(x||'').replace(/\*\*|__|`/g,'').replace(/\s+/g,' ').trim().replace(/[.。]$/,''),wide=x=>[...x].reduce((n,c)=>n+(c>'\u2e80'?2:1),0);
+const folder=x=>/^(scratch|te?mp|untitled|files?)\b|\d{4}-\d\d|[\da-f]{8}/i.test(x)?'':x;
+const fromChat=(c,v)=>{const n=neat(v.next),step=n&&wide(n)<=60&&!/[?？;；]/.test(n);let name=neat(c.name),t='';for(const ch of name){if(wide(t+ch)>58){t=t.trim()+'…';break}t+=ch}
+  return taskOf(c,{title:step?n:t,note:step?'':n.slice(0,300),line:folder(c.folder||''),min:v.min||10,auto:v.at,from:[v.key],raw:1})};
+const settled=c=>Date.now()-c.at>SETTLE&&Date.now()-c.at<RECENT,unsure=()=>convs.filter(c=>!c.state&&!c.job&&settled(c));
+const noted=()=>[...convs.filter(c=>c.state&&!c.job&&(c.state==='done'||settled(c))).map(c=>({key:c.key,at:c.at,waiting:c.state==='waiting',next:c.next})),...closed.map(c=>({...c,waiting:false,closed:true}))];
+const chatsOf=t=>(t.links||[]).map(l=>l.key).filter(Boolean),left=t=>t.from||chatsOf(t),when=t=>Date.parse(String(t.doneAt).replace(' ','T'))||0;
+/* Does this chat need a new task, or new words for the one it has? Deleted tasks and the person's own ones are left alone. */
+function asks(s,v){
+  const on=s.tasks.filter(t=>chatsOf(t).includes(v.key)),t=on.find(t=>t.status!=='done')||on.find(t=>t.auto);
+  if(!t)return !on.length&&s.seen[v.key]!==1&&!(v.at<=s.seen[v.key])?{}:null;
+  return !t.auto||v.at<=t.auto||t.status==='done'&&v.at<=when(t)?null:{t};
+}
+/* Both work on a copy of the board, so they can be tried first and replayed after a change in another tab. */
+function sift(s,V){
+  const r={add:[],done:[]};s.seen??={};
+  for(const v of [...V].sort((a,b)=>!!b.next-!!a.next||b.at-a.at)){
+    if(!v.waiting){
+      const t=s.tasks.find(t=>t.auto&&t.status!=='done'&&left(t).includes(v.key));if(!t||!v.closed&&v.at<=t.auto)continue;
+      t.from=left(t).filter(k=>k!==v.key);if(t.from.length){r.part=1;continue}
+      const d=now();Object.assign(t,{status:'done',doneAt:d,auto:v.closed?0:v.at});s.wins[t.id+'_'+d.replace(/\D/g,'')]={task:t.id,at:d,min:est(t)};r.done.push(t);continue;
+    }
+    const a=asks(s,v),c=convs.find(c=>c.key===v.key);if(!a||!c||r.add.length>59)continue;
+    const n=fromChat(c,v);if(!a.t){s.tasks.push(n);s.seen[v.key]=1;r.add.push(n);continue}
+    if(a.t.status==='done'){Object.assign(a.t,{status:'todo',doneAt:'',start:'',pin:''});r.add.push(a.t)}
+    if(v.next)Object.assign(a.t,{title:n.title,note:n.note,raw:1});a.t.auto=v.at;a.t.from=[...new Set([...left(a.t),v.key])];
+  }
+  return inOrder(r);
+}
+/* What Claude wrote: one task per matter. A task that is already there keeps its place, its day and its character. */
+function write(s,L,skip){
+  const r={add:[],done:[],gone:[],set:[]};s.seen??={};
+  for(const w of L){
+    const K=w.chats.filter(c=>{const on=s.tasks.filter(t=>chatsOf(t).includes(c.key));return on.length?!on.some(t=>!t.auto&&t.status!=='done')&&on.some(t=>t.auto&&(t.status!=='done'||c.at>when(t))):s.seen[c.key]!==1&&!(c.at<=s.seen[c.key])});
+    const C=K.map(k=>convs.find(c=>c.key===k.key)).filter(Boolean);if(!C.length)continue;
+    const old=s.tasks.filter(t=>t.auto&&chatsOf(t).some(k=>K.some(c=>c.key===k))),open=old.filter(t=>t.status!=='done');let t=open[0]||old[0];
+    if(!t){t=taskOf(C[0]);s.tasks.push(t);r.add.push(t)}else if(t.status==='done'){Object.assign(t,{status:'todo',doneAt:'',start:'',pin:''});r.add.push(t)}else r.set.push(t);
+    if((r.add.includes(t)||t.raw)&&t.status==='todo'&&!t.start&&!t.pin)t.status=w.later?'later':'todo';
+    const from=[...new Set([...open.flatMap(left),...C.map(c=>c.key)])],have=new Map([...open.flatMap(t=>t.links||[]),...C.map(linkOf)].map(l=>[l.key||l.url,l]));
+    Object.assign(t,{title:w.title,note:w.note,line:w.project||(t.raw?'':t.line),min:w.min,tier:w.priority,due:pd(w.due)?w.due:'',links:[...have.values()],from,auto:Math.max(...C.map(c=>c.at),...open.map(t=>t.auto))});delete t.raw;
+    for(const c of C)s.seen[c.key]=1;for(const o of open)if(o!==t){s.tasks.splice(s.tasks.indexOf(o),1);r.gone.push(o)}
+  }
+  for(const c of skip){
+    const t=s.tasks.find(t=>t.raw&&t.auto&&t.status==='todo'&&!t.start&&!t.pin&&left(t).includes(c.key)&&left(t).length===1);
+    if(t){s.tasks.splice(s.tasks.indexOf(t),1);r.gone.push(t);s.seen[c.key]=c.at}else if(!s.tasks.some(t=>chatsOf(t).includes(c.key))&&s.seen[c.key]!==1)s.seen[c.key]=c.at;
+  }
+  return inOrder(r);
+}
+/* Board order follows the list: clear steps first, then the newest. */
+function inOrder(r){const L=[...r.set||[],...r.add],b=Date.now()-L.length*1e3;L.forEach((t,i)=>{const d=new Date(b+i*1e3);t.at=ymd(d)+' '+[d.getHours(),d.getMinutes(),d.getSeconds()].map(pad).join(':')});return r}
+async function apply(work,say,extra){
+  const dry=work(structuredClone(state)),some=r=>r.add.length+r.done.length+(r.gone||[]).length+(r.set||[]).length;if(!some(dry)&&!dry.part&&!extra)return dry;
+  let r=dry,was,ask;await commit(s=>{was=structuredClone(s.tasks);ask=ai&&extra&&s.prefs.check===undefined&&structuredClone(s.seen||{});r=work(s);extra?.(s)});
+  const n=r.add.length,m=r.done.length,D=new Set(r.done.map(t=>t.id)),hit=new Set([...r.add,...r.done,...r.set||[]].map(t=>t.id)),gone=new Set((r.gone||[]).map(t=>t.id)),msg=say?.(r)??[n?`${n===1?'1 chat is':n+' chats are'} waiting for you, now on your board.`:'',m?(m===1?`“${r.done[0].title.slice(0,40)}” is finished.`:`${m} tasks are finished.`):''].filter(Boolean).join(' ');
+  if(msg&&some(r))toast(msg,()=>commit(s=>{const at=new Map(s.tasks.map(t=>[t.id,t.auto])),back=t=>{const o={...t,auto:at.get(t.id)??t.auto};delete o.raw;return o};
+    s.tasks=[...s.tasks.filter(t=>!hit.has(t.id)),...was.filter(t=>hit.has(t.id)||gone.has(t.id)).map(back)];for(const t of was)if(gone.has(t.id))for(const k of chatsOf(t))s.seen[k]=1;for(const k in s.wins)if(D.has(s.wins[k].task))delete s.wins[k];
+    if(ask){delete s.prefs.check;delete s.prefs.checkedAt;s.seen=ask}}),12000);
+  return r;
+}
+const five=()=>unsure().filter(c=>Date.now()-c.at<7*864e5).slice(0,5).map(c=>({key:c.key,at:c.at,waiting:true,next:''}));
+/* Chats to write up now: the ones that ask for something new, and tasks that still have their own words. */
+const unwritten=()=>[...new Set([...noted().filter(v=>v.waiting).flatMap(v=>{const a=asks(state,v);return a?[v.key,...a.t?left(a.t):[]]:[]}),...tasks.filter(t=>t.raw&&t.auto&&t.status!=='done').flatMap(left)])];
+async function sync(){
+  if(!LOCAL||!loaded||syncing||reading||prefs.auto===0||document.querySelector('dialog[open]')||!$('toast').hidden)return;
+  if(!prefs.auto&&(tasks.length||!convs.length))return;
+  syncing=true;const ask=ai&&prefs.check===undefined; // Nothing goes on the board until the person has chosen who writes it.
+  try{
+    if(!prefs.auto)return void await(ask?commit(s=>{s.prefs.auto=1}):apply(s=>sift(s,[...noted(),...five()]),null,s=>{s.prefs.auto=1;s.prefs.check=0}));
+    if(prefs.check!==1||!ai)return void await apply(s=>sift(s,noted().filter(v=>!ask||!v.waiting)));
+    const r=await apply(s=>sift(s,noted().filter(v=>!v.waiting)));if(r.done.length)return;
+    const old=Date.now()-(prefs.checkedAt||0),moved=tasks.some(t=>t.auto&&t.status==='todo'&&left(t).some(k=>unsure().some(c=>c.key===k&&c.at>t.auto))),due=old>72e6||moved&&old>SETTLE;
+    if((due||unwritten().length)&&Date.now()-tried>SETTLE)try{await check(due)}catch{await apply(s=>sift(s,noted()))}
+  }finally{syncing=false}
+}
+async function check(all=true){
+  if(reading)return;tried=Date.now();reading=true;tip();
+  try{
+    const first=!prefs.checkedAt,t0=Date.now(),since=!all?t0:first?0:prefs.checkedAt-SETTLE,projects=[...new Set(tasks.filter(t=>!t.raw&&t.line).map(t=>t.line))];
+    const[,r]=await api('review',{method:'POST',body:JSON.stringify({since,keys:unwritten(),projects})});reading=false;
+    const L=[...r.tasks].sort((a,b)=>a.priority-b.priority||Math.max(...b.chats.map(c=>c.at))-Math.max(...a.chats.map(c=>c.at)));
+    const x=await apply(s=>{const d=sift(s,r.quiet.map(c=>({...c,waiting:false}))),w=write(s,L,r.skip);return{...w,done:d.done,part:d.part}},first?x=>{const L=[...x.add,...x.set],k=L.filter(t=>t.status==='later').length,n=L.length-k;return L.length?`${n===1?'1 task is':n+' tasks are'} ready.${k?` ${k} more can wait in Someday.`:''}`:''}:null,s=>{s.prefs.auto=s.prefs.check=1;if(all&&!r.missed)s.prefs.checkedAt=t0});
+    if(first&&!x.add.length&&!x.set.length)toast('Nothing is waiting for you.');
+  }finally{reading=false;tip()}
+}
+function tip(){
+  if(!LOCAL)return;const w=noted().filter(v=>v.waiting).length,n=unsure().length+w;
+  const h=reading&&!prefs.checkedAt?'<p><b>Reading your chats</b>This takes a minute or two. You can carry on.</p>'
+    :ai&&prefs.check===undefined&&n&&(prefs.auto===1||prefs.auto===undefined&&tasks.length&&w)?`<p><b>Let Claude write your list?</b>It reads the last reply of ${n===1?'your recent chat':`your ${n} recent chats`}, finds what is waiting for you and turns it into short tasks. That text goes to your own Claude account and uses a little of your plan.</p><div><button type="button" class="pri" data-tip="check">Write my list</button>${prefs.auto?`<button type="button" class="sec" data-tip="raw">${w||five().length?'Add them as they are':'Not now'}</button>`:'<button type="button" class="sec" data-tip="no">No thanks</button>'}</div>`
+    :!ai&&prefs.auto===undefined&&tasks.length&&w?`<p><b>${w===1?'1 Claude chat is':w+' Claude chats are'} waiting for you</b>Plopboard can put them here and take them off once they are finished.</p><div><button type="button" class="sec" data-tip="auto">Add them</button><button type="button" class="sec" data-tip="no">No thanks</button></div>`:'';
+  if(tip.last===h)return;tip.last=h;$('tip').hidden=!h;$('tip').innerHTML=h;
+}
+const WHY={login:`Claude Code is signed out on ${HERE}. Open Terminal${AWAY?' there':''}, type claude and sign in, then try again.`,limit:'Your Claude plan is at its limit for now. Try again later.',offline:'No connection to Claude. Check your internet, then try again.',slow:'Claude took too long. Try again.'};
+async function answer(k){
+  if(k==='auto'){await commit(s=>{s.prefs.auto=1});return sync()}
+  if(k==='no')return commit(s=>{s.prefs.auto=0});
+  if(k==='raw')return apply(s=>sift(s,[...noted(),...five()]),null,s=>{s.prefs.check=0});
+  try{await check()}catch(e){toast(WHY[e.why]||'Claude did not answer. Try again in a minute.')}
+}
+async function take(c){
+  const n=taskOf(c,{line:folder(c.folder||'')});await commit(s=>{s.tasks.push(n);(s.seen??={})[c.key]=1});
+  const d=schedule().days.find(x=>x.L.some(t=>t.id===n.id))?.d;toast(d?`Added. Planned for ${near(d)}.`:'Added.',()=>commit(s=>{s.tasks=s.tasks.filter(x=>x.id!==n.id)}));
 }
 /* On the web: say what this is, and let people clear the samples and keep a board of their own. */
 const GET=`<a href="${REPO}" target="_blank" rel="noopener noreferrer">get the free app</a>`,mark=t=>!String(t.id).startsWith('d-');
@@ -578,17 +692,20 @@ async function mineNow(){
   await commit(s=>{s.tasks=s.tasks.filter(mark).map(t=>({...t,links:(t.links||[]).filter(l=>!/:demo\d+$/.test(l.key))}));s.wins=Object.fromEntries(Object.entries(s.wins).filter(([,w])=>mark({id:w.task})));s.game={};s.prefs={...s.prefs,own:1}});
   f.tab='today';f.fit=0;keep();draw();scrollTo(0,0);toast('The samples are gone. This board is yours.',()=>commit(s=>{const had=new Set(old.tasks.map(t=>t.id)),more=s.tasks.filter(t=>!had.has(t.id));Object.assign(s,structuredClone(old));s.tasks.push(...more)}),12000);
 }
+/* The one line that speaks the person's language: it is said to them, not about the board. */
+const CLEAR={en:'Day cleared! The rest of your time is all yours',zh:'今天通关！剩下的时间都是你的',tw:'今天通關！剩下的時間都是你的',es:'¡Día superado! El resto del tiempo es todo tuyo'};
 function today(S){
+  const yay=tongue()==='zh'&&accent('zh')!=='zh-CN'?'tw':tongue();
   const d=new Date(),L=S.today,mins=L.reduce((a,t)=>a+est(t),0),bare=!tasks.length;
   $('tbody').hidden=false;nowIds=new Set(L.map(x=>x.id));
   $('stamp').textContent=`${DAYS[d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()}`;
-  $('h').textContent=bare?'Nothing on your board yet':L.length?`${things(L.length)}${S.did.length?' left':''} today, about ${dur(mins)}`:S.did.length?'All clear. The rest of the day is yours':'Nothing to do today';
+  $('h').textContent=bare?'Nothing on your board yet':L.length?`${things(L.length)}${S.did.length?' left':''} today, about ${dur(mins)}`:S.did.length?CLEAR[yay]:'Nothing to do today';$('h').lang=!bare&&!L.length&&S.did.length?yay.replace('tw','zh-Hant'):'en';
   $('budget').value=String(S.B);
   const last=S.days.filter(x=>x.L.some(t=>!pd(t.pin))).pop();
   $('pace').textContent=last&&last.d>S.T?`At this pace you finish on ${md(last.d)}`:'';
   if(bare){
     const c=convs.slice(0,5);$('did').innerHTML=$('allgo').innerHTML='';
-    $('now').innerHTML=`<div class="card now"><h3>${c.length?'Start from a chat you already have':'Add your first task'}</h3><p>${c.length?'These are the latest Claude and Codex chats on this computer. Tap a name to see its card, or + to put it on your board.':'Say or type what is on your mind. Each thing becomes a task that drops in and gets a day.'}</p><div class="btns"><button type="button" class="pri" data-new="1">Add a task</button>${WEB?'<button type="button" class="sec" data-demo="1">Show the samples</button>':''}</div></div>`;
+    $('now').innerHTML=`<div class="card now"><h3>${c.length?'Start from a chat you already have':'Add your first task'}</h3><p>${c.length?'These are the latest Claude and Codex chats on ${HERE}. Tap + to put one on your board.':'Say or type what is on your mind. Each thing becomes a task that drops in and gets a day.'}</p><div class="btns"><button type="button" class="${$('tip').hidden?'pri':'sec'}" data-new="1">Add a task</button>${WEB?'<button type="button" class="sec" data-demo="1">Show the samples</button>':''}</div></div>`;
     $('next').innerHTML=c.length?`<h2>Latest chats</h2>${list(c,convRow,'card')}`:'';return;
   }
   const t=L[0],go=S.days.flatMap(x=>x.L),lo={5:0,15:5,30:15,60:30}[f.fit];
@@ -634,16 +751,18 @@ function allv(){
 function chatv(){
   const q=f.cq.toLowerCase(),v=convs.filter(c=>(!f.app||c.app===f.app)&&(!q||(c.name+' '+c.folder).toLowerCase().includes(q))),T=ymd(),wkAgo=add(T,-7),g=[['Today',[]],['This week',[]],['Earlier',[]]];
   for(const c of v.slice(0,many)){const d=ymd(new Date(c.at));g[d>=T?0:d>wkAgo?1:2][1].push(c)}
-  $('ct').textContent=convs.length?(LOCAL?'Read from this computer. Titles never leave it.':'Sample chats. The app lists the real ones on your computer.'):'';
+  $('ct').textContent=convs.length?(LOCAL?`Read from ${HERE}.`+(prefs.check===1?'':(AWAY?'':' Titles never leave it.')):'Sample chats. The app lists the real ones on your computer.'):'';
   $('convs').innerHTML=g.filter(x=>x[1].length).map(([n,l])=>`<h2>${n}</h2>${list(l,convRow,'card')}`).join('')+(v.length>many?`<button class="more" id="many">Show more</button>`:'')||`<p class="none">${convs.length?'No match. Try another word.':WEB?'A website cannot see the chats on your computer. The app can. Here, paste the link of a Claude or ChatGPT web chat into any task, and one click opens it again.':'No chats found on this computer. Start one in Claude or Codex and it shows up here.'}</p>`;
   $('cq').parentNode.hidden=WEB&&!convs.length;
+  const A=LOCAL&&convs.length?`<label class="sw"><input type="checkbox" data-auto="1" ${prefs.auto===1?'checked':''}><b>Add chats that are waiting for me<span>From the last two months. They leave when the chat is finished.</span></b></label>${ai&&prefs.auto===1?`<label class="sw"><input type="checkbox" data-check="1" ${prefs.check===1?'checked':''}><b>Let Claude write the tasks<span>It reads the last reply of chats that changed and turns them into short tasks. That text goes to your own Claude account.</span></b></label>`:''}`:'';
+  if($('autos').dataset.h!==A){$('autos').dataset.h=A;$('autos').innerHTML=A}
 }
 function toast(msg,undo,ms=7000){
   clearTimeout(timer);const t=$('toast'),b=t.lastElementChild;t.firstElementChild.textContent=msg;b.hidden=!undo;
   b.onclick=async()=>{t.hidden=true;try{await undo()}catch(e){fail(e)}};
   (document.querySelector('dialog[open]')||document.body).append(t);t.hidden=false;timer=setTimeout(()=>t.hidden=true,ms);
 }
-const fail=()=>toast(LOCAL?`Not saved. ${APP} is not running. Open it again, then retry.`:'Not saved. This browser may be blocking storage for this page.');
+const fail=()=>toast(AWAY?'Not saved. Your phone cannot reach your computer right now. Check the Wi-Fi, then try again.':LOCAL?`Not saved. ${APP} is not running. Open it again, then retry.`:'Not saved. This browser may be blocking storage for this page.');
 const edit=(id,ch)=>commit(s=>{const t=s.tasks.find(x=>x.id===id);if(t)Object.assign(t,ch)});
 async function save(id,ch,msg){
   const old=tasks.find(t=>t.id===id),back={};if(!old)return;for(const k in ch)back[k]=old[k]??'';
@@ -695,7 +814,7 @@ function open(id,seed={},tie=false){
   $('no').onclick=()=>$('dlg').close();
   $('form').onsubmit=async e=>{
     e.preventDefault();const g=k=>$('e-'+k).value.trim(),title=g('title');if(!title){$('e-title').focus();return toast('Give it a name first.')}
-    const o={title,note:g('note'),line:g('line'),due:g('due'),min:Number(g('min')),tier:Number(g('tier')),links:L};$('ok').disabled=true;
+    const o={title,note:g('note'),line:g('line'),due:g('due'),min:Number(g('min')),tier:Number(g('tier')),links:L,auto:0};$('ok').disabled=true;
     try{
       if(isNew){const n={id:uid(),at:now(),doneAt:'',...o,...whenOf(g('when'))};await commit(s=>{s.tasks.push(n)});if(seed.said)draft='';$('dlg').close();const d=schedule().days.find(x=>x.L.some(t=>t.id===n.id))?.d;toast(d?`Added. Planned for ${near(d)}.`:'Added to someday.',()=>commit(s=>{s.tasks=s.tasks.filter(x=>x.id!==n.id)}))}
       else{$('dlg').close();await save(id,o,'Saved.')}
@@ -814,7 +933,8 @@ const asTask=o=>{
   return{id:uid(),at:now(),doneAt:'',title,note:'',line:lines().find(l=>l===o.project)||'',due:pd(o.due)?o.due:'',min:n>0?Math.min(n,600):15,tier:[1,2,3].includes(+o.priority)?+o.priority:2,links:[],status:o.day==='someday'?'later':'todo',start:'',pin:d&&d<T?T:d};
 };
 let mic=null,claude=false,draft='',join='\n';
-const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+// Browsers only listen on secure pages. A phone reaches this one over plain Wi-Fi, so there the keyboard does the listening.
+const Speech=isSecureContext&&(window.SpeechRecognition||window.webkitSpeechRecognition);
 // Browsers that can listen to a microphone we opened ourselves. That way we can tell a silent one and use another.
 const OWN=!!(Speech&&typeof Speech.available==='function'&&navigator.mediaDevices?.getUserMedia);
 function unplug(m){const r=m.rec;m.rec=null;clearInterval(m.iv);clearTimeout(m.dead);clearTimeout(m.q);try{r?.abort()}catch{}m.st?.getTracks().forEach(t=>t.stop());m.st=null;m.ac?.close().catch(()=>{});m.ac=null}
@@ -836,7 +956,7 @@ function talk(){
     <div class="bot"><button type="submit" class="pri" id="ok">Add to my board</button><button type="button" class="sec" id="byhand">Fill in a form</button><select id="s-lang" aria-label="Language you speak">${opt(LANGS,lang)}</select></div>
     <p class="how" id="s-how"></p></div>`;
   const say=t=>{if($('s-say'))$('s-say').textContent=t},box=$('s-text');box.value=draft;box.oninput=()=>{draft=box.value;if(mic){hush();join=' ';face1();say('Paused while you type. Tap the smiley to keep talking.')}};
-  const how=()=>{if($('s-how'))$('s-how').textContent=(Speech?'Your browser turns speech into text, and some browsers use an online service for that. ':'')+(claude?'Claude Code on this computer then sorts the text into tasks, using your own plan.':LOCAL?'The text is then sorted on this computer.':'Simple rules sort it here. In the app, your own Claude does.')};
+  const how=()=>{if($('s-how'))$('s-how').textContent=(Speech?'Your browser turns speech into text, and some browsers use an online service for that. ':'')+(claude?`Claude Code on ${HERE} then sorts the text into tasks, using your own plan.`:LOCAL?`The text is then sorted on ${HERE}.`:'Simple rules sort it here. In the app, your own Claude does.')};
   const face1=(st='')=>{const b=$('mic');if(!b)return;b.className=st;b.disabled=st==='busy';const w=st==='on'?`<u class="wv" aria-hidden="true">${'<s></s>'.repeat(5)}</u>`:'';b.innerHTML=`<i></i><div class="tk">${w}${pal(4,0,st==='on'?49:1,104,st==='busy')}${w}</div><span>${st==='on'?MIC+'Listening':st==='busy'?'Sorting it out':st==='wait'?'One moment':MIC+($('s-text')?.value.trim()?'Tap to say more':'Tap and talk')}</span>${st==='on'?'<small>Pauses are fine. Tap when you are done.</small>':''}`};
   const pick=async()=>{
     const l=OWN?await micList():[],b=$('s-mics');if(!b)return l;if(l.length<2){b.innerHTML='';return l}
@@ -913,7 +1033,7 @@ function talk(){
     try{await commit(s=>{s.tasks.push(...made)});draft=''}catch(x){back('');return fail(x)}
     added(made,plain);
   };
-  face1();how();pick();
+  face1();how();pick();if(AWAY)say('To speak, tap the microphone on your keyboard.');
   if(LOCAL)api('sort').then(([,r])=>{claude=!!r.claude;how()}).catch(()=>{});
   $('no').onclick=()=>$('dlg').close();$('byhand').onclick=()=>open(null,box.value.trim()?{title:box.value.trim().slice(0,140),said:true}:{});
   if($('mic'))$('mic').onclick=listen;$('s-lang').onchange=e=>{lang=e.target.value;store.set('plop-lang',lang);box.lang=lang;box.placeholder=SAY[lang];if(mic){hush();join=' ';face1();say('');listen()}};
@@ -935,7 +1055,7 @@ function whoosh(el,c){
   n.animate([{transform:'scale(1)'},{transform:'scale(.8,1.1) translateY(4px)',offset:.2},{transform:'translateY(-70px) scale(2.4) rotate(14deg)',opacity:1,offset:.65},{transform:'translateY(-150px) scale(3) rotate(20deg)',opacity:0}],{duration:620,easing:'ease-out'}).onfinish=()=>n.remove();
 }
 document.addEventListener('click',async e=>{
-  const c=e.target.closest('[data-chat]');if(!c)return;const o=convs.find(x=>x.key===c.dataset.chat)||tasks.flatMap(t=>t.links||[]).find(x=>x.key===c.dataset.chat);if(!o)return;whoosh(c,o);
+  const c=e.target.closest('[data-chat]');if(!c)return;const o=convs.find(x=>x.key===c.dataset.chat)||tasks.flatMap(t=>t.links||[]).find(x=>x.key===c.dataset.chat);if(!o)return;if(AWAY&&!safe(o.url).startsWith('https'))return toast(`This ${o.app} chat is on your computer. Open Plopboard there to jump into it.`);whoosh(c,o);
   if(!LOCAL&&!safe(o.url).startsWith('https'))return toast(`In the app, this opens the chat in ${o.app}.`);
   if(c.tagName==='A'){
     const u=safe(o.url);if(u.startsWith('https'))return;e.preventDefault();toast(`Opening in ${o.app}.`);
@@ -959,13 +1079,15 @@ document.addEventListener('click',async e=>{
   else if(b.id==='add'||d.new)talk();
   else if(b.id==='own')mineNow().catch(fail);
   else if(d.demo)commit(s=>Object.assign(s,sample())).catch(fail);
-  else if(d.take){const c=convs.find(x=>x.key===d.take);if(c){const{key,app,name,url,cmd,folder}=c;open(null,{title:name,line:folder,links:[{key,app,name,url,cmd,folder}]})}}
+  else if(d.take){const c=convs.find(x=>x.key===d.take);if(c){b.disabled=true;try{await take(c);if($('dlg').open)$('dlg').close()}catch(x){b.disabled=false;fail(x)}}}
+  else if(d.tip)answer(d.tip).catch(fail);
   else if(d.ok||d.late||d.go){
     const q=b.getBoundingClientRect(),X=q.left+q.width/2,Y=q.top+q.height/2;if(d.ok)wake();b.disabled=true;
     try{if($('dlg').open)$('dlg').close();await(d.ok?doneIt(d.ok,X,Y):d.late?save(d.late,whenOf('tomorrow'),MOVED.tomorrow):save(d.for,{...whenOf(d.go),doneAt:''},MOVED[d.go]))}catch(x){fail(x)}b.disabled=false;
   }
 });
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k&&!f.q)e.target.open?opened.add(k):opened.delete(k)},true);
+document.addEventListener('change',async e=>{const d=e.target.dataset||{};try{if(d.auto){await commit(s=>{s.prefs.auto=e.target.checked?1:0});if(prefs.auto)await sync()}else if(d.check){if(e.target.checked)await answer('check');else await commit(s=>{s.prefs.check=0})}}catch(x){fail(x)}});
 $('budget').onchange=e=>commit(s=>{s.prefs.budget=+e.target.value}).catch(fail);
 $('q').oninput=e=>{f.q=e.target.value.trim();draw()};
 $('cq').oninput=e=>{f.cq=e.target.value.trim();many=30;draw()};
@@ -978,9 +1100,11 @@ const unsaved=()=>{if(!$('e-title')||filled()===before)return false;toast('Save 
 $('dlg').oncancel=e=>{if(e.target===$('dlg')&&unsaved())e.preventDefault()};
 $('dlg').onclose=()=>{hush();cur=null;document.body.append($('toast'));draw()};
 addEventListener('resize',()=>{if($('pit').clientWidth&&$('pit').clientWidth!==W0)draw()});
-const again2=()=>{if(document.hidden)return;pull().catch(()=>{});look4();draw()};
+const again2=()=>{if(document.hidden)return;if(!loaded&&AWAY)return void start();pull().catch(()=>{});look4();draw()};
 if(!LOCAL)addEventListener('storage',e=>{if(e.key===KEY&&!document.querySelector('dialog[open]'))pull()});
-document.addEventListener('visibilitychange',again2);addEventListener('focus',()=>{pull().catch(()=>{});look4()});
+document.addEventListener('visibilitychange',again2);addEventListener('focus',()=>{if(!loaded&&AWAY)return;pull().catch(()=>{});look4()});
+/* With a phone on the same board, a tick on one shows up on the other within seconds. */
+if(LOCAL)setInterval(()=>{if((AWAY||shared)&&loaded&&!document.hidden&&!document.querySelector('dialog[open]'))pull().catch(()=>{})},4000);
 /* A board left open overnight moves on to the new day by itself. */
 let day=ymd();setInterval(()=>{if(document.hidden)return;look4();if(day!==ymd()&&!document.querySelector('dialog[open]')){day=ymd();draw()}},20000);
 
@@ -1002,13 +1126,29 @@ function sample(){
     t('d-stats','Set up a weekly metrics report','Roadmap',30,{status:'later',links:l(6)})
   ],wins:{w1:{task:'d-old1',at:add(T,-1)+' 10:00:00',min:20},w2:{task:'d-old2',at:add(T,-1)+' 15:00:00',min:15}},game:{},prefs:{}};
 }
+/* The same board on a phone: a code to scan, shown only after a clear yes, and gone again with one tap. */
+let shared=false;const TEL='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M11 17.800h2"/></svg>';
+function door(n=0){
+  hush();cur=null;const X='<button type="button" id="no" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+  const show=(title,inner)=>{$('form').innerHTML=`<header><h3 id="dt">${title}</h3>${X}</header><div class="tel">${inner}</div>`;$('no').onclick=()=>$('dlg').close();$('form').onsubmit=e=>e.preventDefault();if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0};
+  const flip=async on=>{for(const b of $('form').querySelectorAll('button:not(#no)'))b.disabled=true;try{const[,r]=await api('phone',{method:'POST',body:JSON.stringify({on})});shared=r.on;if($('dlg').open)look(r)}catch{if($('dlg').open){look({on:false,links:[]});toast('That did not work. Try again.')}}};
+  const look=r=>{
+    if(!r.on){show('Use Plopboard on your phone','<p>See this board on your phone or tablet, tick things off and add new ones. Both devices need to be on the same Wi-Fi. Nothing goes online.</p><div class="btns"><button type="button" class="pri" id="p-on">Show the code</button></div>');$('p-on').onclick=()=>flip(true);return}
+    const l=r.links[n%(r.links.length||1)];
+    if(!l){show('Connect to Wi-Fi first','<p>This computer is not on a home or office network right now, so a phone cannot find it.</p><div class="btns"><button type="button" class="pri" id="p-re">Look again</button><button type="button" class="sec" id="p-off">Turn off</button></div>');$('p-re').onclick=()=>door();$('p-off').onclick=()=>flip(false);return}
+    show('Scan this with your phone',`<svg class="qr" viewBox="0 0 ${+l.qr.size} ${+l.qr.size}" role="img" aria-label="Code for your phone"><path d="${esc(l.qr.path)}"/></svg><ol><li>Open the camera, point it at the code and tap the link.</li><li>To keep it as an icon, tap Share, then Add to Home Screen.</li></ol><p class="how">Works while this computer is awake, Plopboard is running and both are on the same Wi-Fi. Anyone with this code can see and change your board, so keep it to yourself.</p><div class="btns">${r.links.length>1?`<button type="button" class="sec" id="p-alt">${n?'Try another code':'It does not open'}</button>`:''}<button type="button" class="sec" id="p-off">Turn off</button></div>${n?'<p class="how">This code leads to the same board by another address. Still nothing? Guest and office networks often keep devices apart.</p>':''}`);
+    if($('p-alt'))$('p-alt').onclick=()=>door(n+1);$('p-off').onclick=()=>flip(false);
+  };
+  api('phone').then(([,r])=>{shared=r.on;look(r)}).catch(()=>toast(`${APP} is not running. Open it again, then retry.`));
+}
 async function start(){
   if(!LOCAL){const d=sample();adopt(saved()||d,'');loaded=true;return draw()}
-  try{await Promise.all([look4(),api('board').then(([,r])=>adopt(r.data,r.rev))]);loaded=true;draw()}
-  catch{$('h').textContent='Cannot read your board';$('stamp').textContent=`Open ${APP} again, then reload this page.`}
+  try{await Promise.all([look4(),api('board').then(([,r])=>adopt(r.data,r.rev)),api('sort').then(([,r])=>{ai=!!r.claude;underway=!!r.busy}).catch(()=>{})]);loaded=true;draw();setTimeout(()=>(underway&&ai&&prefs.check===undefined&&prefs.auto?answer('check'):sync()).catch(()=>{}),600)}
+  catch{$('h').textContent=AWAY?'Cannot reach your computer':'Cannot read your board';$('stamp').textContent=AWAY?'Check that it is awake, that Plopboard is running and that both use the same Wi-Fi.':`Open ${APP} again, then reload this page.`}
+  if(LOCAL&&!AWAY)api('phone').then(([,r])=>{shared=r.on}).catch(()=>{});
 }
 {const a=(c,u,x)=>`<a class="${c}" href="${u}" target="_blank" rel="noopener noreferrer">${x}</a>`;
-$('foot').innerHTML=(LOCAL?'':`<span>Changes stay in this browser.</span>`)+a('fb',REPO+'/issues/new/choose','Feedback')}
+$('foot').innerHTML=(LOCAL?'':`<span>Changes stay in this browser.</span>`)+(LOCAL&&!AWAY?`<button type="button" id="ph">${TEL}Use on your phone</button>`:'')+a('fb',REPO+'/issues/new/choose','Feedback');if($('ph'))$('ph').onclick=()=>door()}
 wake();start();
 }
 </script>

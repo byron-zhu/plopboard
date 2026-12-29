@@ -2,7 +2,7 @@
 <html lang="en" data-web>
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lPrWlfMtBuXENNaZyu6i1HH45GS7oVepWHaopN+ZX6Y='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Q/QgbFUqRfkfRVbjwgoJc2yzefpbwQmDq9aaVF4VJaQ='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Plopboard: the happy to-do board for your Claude and Codex chats</title>
 <meta name="description" content="Say what is on your mind, watch it plop in, and jump back to the exact Claude or Codex chat behind each task. Free, open source and on your own computer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -741,7 +741,77 @@ function dayOf(s,T){
   if(m=s.match(/^(\w+) (\d+)/)){const i=MONTHS.indexOf(m[1]),mk=y=>`${y}-${String(i+1).padStart(2,'0')}-${m[2].padStart(2,'0')}`;if(i>=0&&+m[2]>0&&+m[2]<32){const x=mk(d.getFullYear());return x<T?mk(d.getFullYear()+1):x}}
   return'';
 }
-function rules(text,T,projects=[]){
+// Chinese has no spaces and speech has no commas: cut where a new day or a new verb starts, then put back pieces that cannot stand alone.
+// Speech engines mix simplified and traditional characters, so every pattern accepts both.
+const TW=Object.fromEntries('后後 周週 礼禮 号號 时時 钟鐘 点點 两兩 写寫 买買 发發 检檢 审審 约約 订訂 开開 准準 备備 线線 测測 设設 计計 确確 认認 处處 进進 见見 问問 读讀 学學 练練 录錄 画畫 对對 报報 签簽 续續 还還 谈談 讨討 论論 复復 总總 结結 规規 划劃 选選 调調 译譯 请請 参參 装裝 删刪 试試 换換 优優 给給 帮幫 为為 让讓 个個 紧緊 应應 该該 须須 迟遲 赶趕 预預 们們 够夠 盘盤 载載 联聯 系繫 于於 别別 记記 着著 里裡 说說 汇匯 这這 传傳 从從'.split(' ').map(x=>[...x]));const TR=Object.fromEntries(Object.entries(TW).map(([a,b])=>[b,a])),plainZh=x=>x.replace(/[\u3400-\u9fff]/g,c=>TR[c]||c),both=a=>a.replace(/\[[^\]]*\]|[\u3400-\u9fff]/g,m=>m[0]==='['?m.replace(/[\u3400-\u9fff]/g,c=>c+(TW[c]||'')):TW[m]?`[${m}${TW[m]}]`:m);
+const ZN='零一二三四五六七八九十',zn=x=>/^\d+$/.test(x)?+x:x==='两'?2:+x.replace(/^(.?)十(.?)$/,(_,a,b)=>(a?ZN.indexOf(a):1)*10+(b?ZN.indexOf(b):0)).replace(/^.$/,c=>ZN.indexOf(c));
+const ZC='(?:\\d+|[一二两三四五六七八九十]+)',ZDAY=`(?:今天|今早|今晚|今日|大后天|后天|明天|明早|明晚|明日|(?:下个?|这个?|本)?(?:周|星期|礼拜)[一二三四五六日天末]|下个?(?:周|星期|礼拜)|${ZC}天[之以]?后|${ZC}月${ZC}[日号]|(?:这个?|本)?月底)(?!的)`;
+const ZTIME=`(?:凌晨|早上|早晨|上午|中午|下午|傍晚|晚上|夜里)?(?:${ZC}点(?:半|${ZC}分)?)?(?:[之以]?前)?`;
+const ZACT=`(?:(?:${STRONG}|${SOFT})(?![a-z])|回复|回|发|写|做|看|审|检查|修|改|买|付|交|打|联系|约|订|预|开|整理|准备|更新|上线|部署|合并|测|设计|确认|提交|完成|搞定|处理|安排|跟进|寄|拿|取|送|接|去|见|找|问|读|学|练|跑|洗|收|备份|下载|上传|录|剪|画|算|核对|报|填|签|续|退|还|催|谈|聊|讨论|复盘|总结|汇总|规划|计划|制定|列|挑|选|定|研究|调研|分析|翻译|校对|通知|提醒|邀请|参加|安装|清|删|加|建|搭|查|试|换|优化|重)`;
+const ZPRE='(?:把|给|跟|和|向|帮|为|替|让)',ZHOLD='(?:把|给|跟|向|帮|为|替)',ZLEAD='(?:嗯+|啊|呃+|哦|那个|就是|然后|还有|另外|接着|接下来|最后|首先|其次|以及|同时|对了|先(?!生|进)|再(?!次|见)|也|(?:我们?|咱们?)?(?:今天|明天)?还?(?:得(?!到)|需要|必须|应该|打算|想要?|要(?!求|是))|我们?|咱们?|记得|别忘了|不要忘了|提醒我|帮我|请)';
+const zhDay=(s,T)=>{
+  s=plainZh(s);  const w=pd(T).getDay();let m;if(/^(今|本日)/.test(s))return T;if(/^明/.test(s))return add(T,1);if(/^后天/.test(s))return add(T,2);if(/^大/.test(s))return add(T,3);
+  if(m=s.match(/^(下个?)?.*?(?:周|星期|礼拜)([一二三四五六日天末])$/)){const i=m[2]==='末'?6:'日天'.includes(m[2])?7:ZN.indexOf(m[2]);return m[1]?add(T,((8-w)%7||7)+i-1):add(T,(i-w+7)%7||(i%7===w?7:0))}
+  if(/^下/.test(s))return add(T,(8-w)%7||7);if(m=s.match(new RegExp(`^(${ZC})天`)))return add(T,zn(m[1]));
+  if(/月底$/.test(s)){const d=pd(T);return add(T,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()-d.getDate())}
+  if(m=s.match(new RegExp(`^(${ZC})月(${ZC})`))){const mk=y=>`${y}-${String(zn(m[1])).padStart(2,'0')}-${String(zn(m[2])).padStart(2,'0')}`,y=pd(T).getFullYear();return zn(m[1])<13&&zn(m[2])<32?mk(y)<T?mk(y+1):mk(y):''}return'';
+};
+function zhRules(text,T,projects){
+  const RE={},re=(a,f='i')=>RE[f+a]??=new RegExp(both(a),f),far='(?:最晚|最迟|不晚于|赶在|截止到?)',DUR=`(?:大概|大约|差不多|估计|预计|可能|需要|得|要|花)*(?:半个?(?:小时|钟头)|${ZC}个半(?:小时|钟头)|${ZC}个?(?:小时|钟头)半?|${ZC}分钟|一刻钟)(?:左右|吧|就行|就够了?)?(?![之以]?[前后])`,PRI='(?:(?:很|非常|特别|比较|挺)(?:紧?急|重要)|紧急|加急|尽快|越快越好)',SLOW='(?:不着?急|不用急|慢慢来)',LATER='(?:以后再说|以后再做|改天|有空(?:的时候)?再?)',DUE=`(?:${far}${ZDAY}[之以]?前?|${ZDAY}(?:[之以]?前|截止|到期))`;
+  const lead=x=>{for(let b='';b!==x;){b=x;x=x.replace(re(`^[\\s，,、]*(?:${ZLEAD}|(?:${DUE}|${ZDAY})内?)`),'')}return x.replace(re(`^[\\s，,、]*${ZTIME}`),'').replace(re(`^${ZLEAD}(?=.)`),'').trim()},verb=re(ZACT),starts=x=>{const y=lead(x);return re('^'+ZACT).test(y)||(re('^'+ZPRE).test(y)&&verb.test(y.slice(1)))};
+  const parts=[];
+  for(const line of text.split(/[。；！？;!?\n]+/)){
+    let prev=null,wait='',gap='';
+    for(const raw of line.replace(/([a-z\d])\s+(?=[a-z\d])/gi,'$1\u0002').replace(re(`([^\\s，,、到约在是从等把给跟和的让至下这本个大每\\d${ZN}])(?=${ZDAY})`,'g'),'$1\u0001').split(/((?:[\s，,、\u0001]|然后|还有就是|还有|另外|接着|接下来)+)/)){
+      const x=raw.replace(/\u0001/g,'').replace(/\u0002/g,' ');if(/^(?:[\s，,、]|然后|还有就是|还有|另外|接着|接下来)*$/.test(x)){gap=x;continue}
+      const rest=lead(x).replace(re(`^(?:${DUR}|${PRI}|${SLOW}|${LATER})+$`),''),day=!rest&&re(`^[\\s]*(?:${ZDAY})内?$`).test(x);
+      if(!rest&&prev!==null&&!day)parts[prev]+='，'+x;                                    // "about an hour", "by Friday", "no rush"
+      else if(prev===null||(starts(x)&&verb.test(lead(parts[prev])))){parts.push(wait+x);prev=parts.length-1;wait=''}
+      else if(day||(re('^'+ZHOLD).test(rest)&&!verb.test(rest)))wait+=x+' ';             // "tomorrow" belongs to what comes next
+      else{parts[prev]+=gap+wait+x;wait=''}
+    }
+    if(wait&&prev!==null)parts[prev]+=wait;
+  }
+  return parts.map(p=>{
+    let s=p,m;const o={min:15,day:'',due:'',project:'',priority:2},take=(a,fn)=>{if(m=s.match(re(a))){fn(m);s=s.replace(m[0],' ')}};
+    take(DUR,([x])=>{x=plainZh(x);const n=(x.match(re(ZC))||[])[0];o.min=/刻/.test(x)?15:/个半/.test(x)?zn(n)*60+30:/半个?(?:小时|钟头)/.test(x)?30:/分钟/.test(x)?zn(n):zn(n)*60+(/半/.test(x)?30:0)});
+    take('(?<![到至每])'+DUE,([x])=>o.due=zhDay(x.match(re(ZDAY))[0],T));take(`(?<![到至每])(${ZDAY})内?`,x=>o.day=zhDay(x[1],T));
+    take(LATER,()=>o.day='someday');take(SLOW,()=>o.priority=3);take(PRI,()=>o.priority=1);
+    s=s.trim();for(let b='';b!==s;){b=s;s=s.replace(re(`^[\\s，,、]*${ZLEAD}(?=.)`),'').trim()}
+    s=s.replace(/([\u3400-\u9fff])\s+(?=[\u3400-\u9fff])/g,'$1').replace(/\s+/g,' ').replace(/^[\s，,、。.:：]+|[\s，,、。.:：]+$/g,'').replace(/(?:[，,\s]+(?:这个|这件事|这事)|然后|还有|吧|啊|嗯)$/,'');
+    o.project=projects.find(l=>s.toLowerCase().includes(l.toLowerCase()))||'';o.title=s.charAt(0).toUpperCase()+s.slice(1);return o;
+  }).filter(o=>o.title.length>1);
+}
+const EW='domingo|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado',EM=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],EN={un:1,una:1,uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,quince:15,veinte:20,treinta:30,cuarenta:40,cincuenta:50};
+const EDAY=`(?:pasado\\s+ma[ñn]ana|hoy|esta\\s+(?:noche|tarde)|ma[ñn]ana|(?:la\\s+)?(?:pr[oó]xima\\s+semana|semana\\s+que\\s+viene)|(?:en|dentro\\s+de)\\s+\\w+\\s+d[ií]as?|(?:el\\s+|este\\s+)?(?:pr[oó]ximo\\s+)?(?:${EW})(?:\\s+que\\s+viene)?|(?:el\\s+)?\\d{1,2}\\s+de\\s+(?:${EM.join('|')}))`;
+const EINF='(?!lugar|hogar|mujer|taller|bar\\s|mar\\s|celular|d[oó]lar|alquiler|ayer)[a-záéíóúñü]+(?:ar|er|ir|ír)(?:me|te|se|nos|les?|l[oa]s?)*(?=[\\s,.]|$)',EACT=`(?:(?:${EDAY})[\\s,]+)?(?:${EINF}|(?:tengo|tenemos|hay)\\s+que|necesit(?:o|amos)|quiero|debo|recu[eé]rdame|no\\s+olvidar)`;
+function esDay(s,T){
+  s=s.toLowerCase().replace(/\s+/g,' ');const w=pd(T).getDay();let m;
+  if(/^pasado/.test(s))return add(T,2);if(/^(hoy|esta)/.test(s))return T;if(/^ma[ñn]ana/.test(s))return add(T,1);if(/semana/.test(s))return add(T,(8-w)%7||7);
+  if(m=s.match(/(\w+) d[ií]as?$/)){const n=EN[m[1]]||+m[1];return n?add(T,n):''}
+  if(m=s.match(/(\d+) de (\w+)/)){const mk=y=>`${y}-${String(EM.indexOf(m[2])+1).padStart(2,'0')}-${m[1].padStart(2,'0')}`,y=pd(T).getFullYear();return+m[1]>0&&+m[1]<32?mk(y)<T?mk(y+1):mk(y):''}
+  const i=EW.split('|').findIndex(x=>new RegExp(x).test(s));return i<0?'':add(T,(i-w+7)%7||7);
+}
+function esRules(text,T,projects){
+  const cut=new RegExp(`[.!?]+\\s+|[\\n;]+|,?\\s+(?:y\\s+luego|y\\s+despu[eé]s|luego|despu[eé]s|y\\s+tambi[eé]n|tambi[eé]n|adem[aá]s)\\s+(?!de\\s)|,\\s*(?:y\\s+)?(?=${EACT})|\\s+y\\s+(?=${EACT})`,'i'),END='(?=[\\s,.!?])',APP='(?:(?:unos|unas|como|alrededor\\s+de|aproximadamente|m[aá]s\\s+o\\s+menos|durante|por)\\s+)*';
+  return text.split(cut).map(p=>{
+    let s=' '+(p||'').trim()+' ',m;const o={min:15,day:'',due:'',project:'',priority:2},take=(a,fn)=>{if(m=s.match(new RegExp(',?\\s'+a+END,'i'))){fn(m);s=s.replace(m[0],' ')}};
+    take(APP+'media\\s+hora(?:\\s+m[aá]s\\s+o\\s+menos)?',()=>o.min=30);
+    take(APP+'(\\w+)\\s+(minutos?|horas?)(\\s+y\\s+media)?(?:\\s+m[aá]s\\s+o\\s+menos)?',([,n,u,h])=>{const v=EN[n.toLowerCase()]||+n;if(v)o.min=v*(/^h/i.test(u)?60:1)+(h?30:0)});
+    take(`(?:para|antes\\s+del?|hasta|a\\s+m[aá]s\\s+tardar)\\s+(${EDAY}|(?:${EW}))`,x=>o.due=esDay(x[1],T));
+    take(`(?<!(?:por|de|en)\\s+la\\s)(${EDAY})`,x=>o.day=esDay(x[1],T));
+    take('(?:alg[uú]n\\s+d[ií]a|m[aá]s\\s+adelante)',()=>o.day='someday');take('(?:es\\s+)?(?:(?:muy\\s+)?(?:urgente|importante)|lo\\s+antes\\s+posible|cuanto\\s+antes)',()=>o.priority=1);take('(?:sin\\s+prisa|no\\s+(?:hay|corre)\\s+prisa)',()=>o.priority=3);
+    for(let b='';b!==s;){b=s;s=s.trim().replace(/^(?:eh+|em+|este|bueno|pues|vale|ok|y|también|además|luego|después|entonces|primero|por favor)(?=[\s,]|$)[\s,]*/i,'').replace(/^(?:(?:tengo|tenemos|hay) que|debo|debemos|necesito|necesitamos|quiero|recu[eé]rdame|no olvidar|acordarme de)\s+/i,'')}
+    s=s.replace(/\s+/g,' ').replace(/^[\s,.:-]+|[\s,.:!?-]+$/g,'').replace(/\s+(?:y|para|el|en)$/i,'');
+    o.project=projects.find(l=>(' '+s.toLowerCase()+' ').includes(' '+l.toLowerCase()+' '))||'';o.title=s.charAt(0).toUpperCase()+s.slice(1);return o;
+  }).filter(o=>o.title.length>1);
+}
+// Each line is read in the language it is written in. The picked language only settles a tie.
+function rules(text,T,projects=[],lang='en'){
+  return text.split(/\n+/).flatMap(l=>{const n=r=>(l.match(r)||[]).length,es=n(/(?<![a-záéíóúñ])(?:el|la|los|las|un|una|del|para|por|con|que|y|al|hoy|ma[ñn]ana|semana|lunes|martes|jueves|viernes)(?![a-záéíóúñ])/gi),en=n(/(?<![a-záéíóúñ])(?:the|an|my|to|for|with|and|by|of|today|tomorrow|next|this|week|on|at|about|from|need|have|(?:mon|tues|wednes|thurs|fri|satur|sun)day)(?![a-záéíóúñ])/gi);
+    return n(/[\u3400-\u9fff]/g)>n(/[a-z]+/gi)?zhRules(l,T,projects):es>en+(lang!=='es')||(es===en&&lang==='es')?esRules(l,T,projects):enRules(l,T,projects)});
+}
+function enRules(text,T,projects=[]){
   return text.replace(/[’]/g,"'").split(CUT).map(p=>{
     let s=' '+(p||'').trim()+' ',m;const o={min:15,day:'',due:'',project:'',priority:2},take=(re,fn)=>{if(m=s.match(re)){fn(m);s=s.replace(m[0],' ')}};
     take(/,?\s(?:it(?:'ll| will| should)? takes?\s+)?(?:for\s+|about\s+|around\s+|maybe\s+)*half an hour(?=\W)/i,()=>o.min=30);
@@ -761,7 +831,7 @@ const asTask=o=>{
   const d=pd(o.day)?o.day:'',n=Math.round(+o.min);
   return{id:uid(),at:now(),doneAt:'',title,note:'',line:lines().find(l=>l===o.project)||'',due:pd(o.due)?o.due:'',min:n>0?Math.min(n,600):15,tier:[1,2,3].includes(+o.priority)?+o.priority:2,links:[],status:o.day==='someday'?'later':'todo',start:'',pin:d&&d<T?T:d};
 };
-let mic=null,claude=false,draft='';
+let mic=null,claude=false,draft='',join='\n';
 const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
 // Browsers that can listen to a microphone we opened ourselves. That way we can tell a silent one and use another.
 const OWN=!!(Speech&&typeof Speech.available==='function'&&navigator.mediaDevices?.getUserMedia);
@@ -771,41 +841,57 @@ const micName=l=>String(l||'').replace(/^(default|默认)\s*-\s*/i,'').replace(/
 const micList=async()=>{try{return(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.label&&d.deviceId&&!/^(default|communications)$/.test(d.deviceId))}catch{return[]}};
 const built=d=>/built-?in|macbook|imac|internal|内置/i.test(d.label),virtual=d=>/virtual|blackhole|loopback|soundflower|aggregate|zoom|teams/i.test(d.label);
 const MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>';
-const tongue=()=>{const l=[...new Set([store.get('plop-lang'),...(navigator.languages||[]),'en-US'].filter(Boolean))].slice(0,6);let n=null;try{n=new Intl.DisplayNames(['en'],{type:'language'})}catch{}return l.map(x=>{let v=x;try{v=n?.of(x)||x}catch{}return[x,v]})};
+// Three languages to speak. The first one the system prefers is picked, until the person picks another.
+const LANGS=[['en','English'],['zh','中文'],['es','Español']],SAY={en:'Reply to the refund request today, review the login fix tomorrow, and finish the roadmap by Friday, about an hour',zh:'今天回复退款申请，明天检查登录修复，周五前写完路线图，大概一小时',es:'Responder al reembolso hoy, revisar el arreglo del login mañana y terminar la hoja de ruta para el viernes, una hora más o menos'};
+const known=x=>LANGS.find(([k])=>k===String(x||'').toLowerCase().split(/[-_]/)[0])?.[0],spoken=()=>[...(navigator.languages||[navigator.language])];
+const tongue=()=>known(store.get('plop-lang'))||spoken().map(known).find(Boolean)||'en';
+// The recognizer wants a region too, so use the one from the system: British English stays British.
+const accent=k=>{const x=spoken().find(l=>known(l)===k&&/[-_]/.test(l))||'';return k==='zh'?(/hk|mo/i.test(x.slice(2))?'zh-HK':/tw|hant/i.test(x)?'zh-TW':'zh-CN'):/^\w\w-[A-Z]{2}$/.test(x)?x:{en:'en-US',es:/419/.test(x)?'es-MX':'es-US'}[k]};
 function talk(){
-  hush();cur=null;const L=tongue();
+  hush();cur=null;let lang=tongue();
   $('form').innerHTML=`<header><h3 id="dt">What's on your mind?</h3><button type="button" id="no" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div class="say">${Speech?'<button type="button" id="mic"></button>':''}<p id="s-say" role="status"></p><div id="s-mics"></div>
-    <textarea id="s-text" maxlength="4000" aria-label="Your tasks" placeholder="Reply to the refund request today, review the login fix tomorrow, and finish the roadmap by Friday, about an hour"></textarea>
-    <div class="bot"><button type="submit" class="pri" id="ok">Add to my board</button><button type="button" class="sec" id="byhand">Fill in a form</button>${Speech&&L.length>1?`<select id="s-lang" aria-label="Language you speak">${opt(L,L[0][0])}</select>`:''}</div>
+    <textarea id="s-text" maxlength="4000" aria-label="Your tasks" lang="${lang}" placeholder="${esc(SAY[lang])}"></textarea>
+    <div class="bot"><button type="submit" class="pri" id="ok">Add to my board</button><button type="button" class="sec" id="byhand">Fill in a form</button><select id="s-lang" aria-label="Language you speak">${opt(LANGS,lang)}</select></div>
     <p class="how" id="s-how"></p></div>`;
-  const say=t=>{if($('s-say'))$('s-say').textContent=t},box=$('s-text');box.value=draft;box.oninput=()=>draft=box.value;
-  const how=()=>{if($('s-how'))$('s-how').textContent=(Speech?'Your browser turns speech into text, and some browsers use an online service for that. ':'')+(claude?'Claude Code on this computer then sorts the text into tasks, using your own plan.':LOCAL?'The text is then sorted on this computer.':'Simple English rules sort it here. In the app, your own Claude does.')};
-  const face1=(st='')=>{const b=$('mic');if(!b)return;b.className=st;b.disabled=st==='busy';const w=st==='on'?`<u class="wv" aria-hidden="true">${'<s></s>'.repeat(5)}</u>`:'';b.innerHTML=`<i></i><div class="tk">${w}${pal(4,0,st==='on'?49:1,104,st==='busy')}${w}</div><span>${st==='on'?MIC+'Listening':st==='busy'?'Sorting it out':st==='wait'?'One moment':MIC+'Tap and talk'}</span>${st==='on'?'<small>Tap when you are done</small>':''}`};
+  const say=t=>{if($('s-say'))$('s-say').textContent=t},box=$('s-text');box.value=draft;box.oninput=()=>{draft=box.value;if(mic){hush();join=' ';face1();say('Paused while you type. Tap the smiley to keep talking.')}};
+  const how=()=>{if($('s-how'))$('s-how').textContent=(Speech?'Your browser turns speech into text, and some browsers use an online service for that. ':'')+(claude?'Claude Code on this computer then sorts the text into tasks, using your own plan.':LOCAL?'The text is then sorted on this computer.':'Simple rules sort it here. In the app, your own Claude does.')};
+  const face1=(st='')=>{const b=$('mic');if(!b)return;b.className=st;b.disabled=st==='busy';const w=st==='on'?`<u class="wv" aria-hidden="true">${'<s></s>'.repeat(5)}</u>`:'';b.innerHTML=`<i></i><div class="tk">${w}${pal(4,0,st==='on'?49:1,104,st==='busy')}${w}</div><span>${st==='on'?MIC+'Listening':st==='busy'?'Sorting it out':st==='wait'?'One moment':MIC+($('s-text')?.value.trim()?'Tap to say more':'Tap and talk')}</span>${st==='on'?'<small>Pauses are fine. Tap when you are done.</small>':''}`};
   const pick=async()=>{
     const l=OWN?await micList():[],b=$('s-mics');if(!b)return l;if(l.length<2){b.innerHTML='';return l}
     const v=store.get('plop-mic')||'';b.innerHTML=`<select id="s-mic" aria-label="Microphone">${opt([['','Microphone: automatic'],...l.map(d=>[d.deviceId,micName(d.label)])],l.some(d=>d.deviceId===v)?v:'')}</select>`;
     $('s-mic').onchange=e=>{store.set('plop-mic',e.target.value);store.set('plop-mic-ok','');hush();face1();say('');listen()};return l;
   };
-  const finish=()=>{const m=mic;if(!m)return;clearTimeout(m.t);if(!m.rec){hush();face1();return say('')}m.done=true;try{m.rec.stop()}catch{}m.t=setTimeout(()=>m.end(),1500)};
+  // Speech only fills the text box. A pause, or a browser that stops by itself, never adds anything: that takes a tap on Add to my board.
+  const finish=add=>{const m=mic;if(!m)return;m.add=add===true||m.add;if(m.done)return;clearTimeout(m.t);m.done=true;if(!m.rec)return m.end();face1('wait');try{m.rec.stop()}catch{}m.t=setTimeout(()=>m.end(),1500)};
   const listen=async()=>{
     if(mic)return finish();
-    const lang=$('s-lang')?.value||L[0][0],before=box.value.trim(),m=mic={rec:null,t:0,done:false,err:'',peak:0,loud:false,name:'',tried:[]};let heard='',l=[];
+    const m=mic={rec:null,t:0,done:false,add:false,err:'',peak:0,loud:false,name:'',tried:[],from:Date.now(),fast:0,miss:0,quiet:false};let before=box.value.trim(),gap=join,heard='',any=false,l=[];join='\n';
     const lit=ms=>{const b=$('mic');if(!b)return;b.classList.add('hear');clearTimeout(m.q);m.q=setTimeout(()=>$('mic')?.classList.remove('hear'),ms)};
     m.end=()=>{
-      if(mic!==m)return;const dead=m.live&&m.peak<8e-4,other=l.length>1;hush();face1();if(heard)return go();
+      if(mic!==m)return;const dead=m.live&&m.peak<8e-4,other=l.length>1;hush();face1();if(m.add)return go();
+      if(any&&!m.done)join=' ';
+      if(any)return say(m.done?'Read it over, then tap Add to my board.':m.quiet?'It went quiet, so I stopped listening. Your words are still here.':'The microphone stopped. Your words are still here. Tap to say more.');if(m.done)return say('');
       say({'not-allowed':'The microphone is blocked. Allow it in your browser settings, or type below.','service-not-allowed':'This browser does not allow speech here. Type below instead.','audio-capture':'No microphone found. Type below instead.',network:'Speech needs a connection in this browser. Type below instead.','language-not-supported':'This browser cannot hear that language yet. Pick another one.'}[m.err]
         ||(dead?`No sound from ${m.name}. ${other?'Pick another microphone, or check that it is on.':'Check that it is on and not muted.'}`
         :m.loud?'I can hear you, but could not make out the words. Check the language below and try again.'
         :m.name?`I did not hear you through ${m.name}. ${other?'Try again, or pick another microphone.':'Tap to try again.'}`:'I did not hear anything. Tap to try again.'));
     };
     const start=async track=>{
-      const rec=new Speech();rec.lang=lang;rec.continuous=true;rec.interimResults=true;
-      try{if(Speech.available&&await Speech.available({langs:[lang],processLocally:true})==='available')rec.processLocally=true}catch{}
-      if(mic!==m||(track&&track.readyState!=='live'))return;m.rec=rec;
-      rec.onresult=e=>{if(m.rec!==rec)return;heard=[...e.results].map(r=>r[0].transcript.trim()).join(' ').trim();draft=box.value=(before?before+'\n':'')+heard;box.scrollTop=1e6;say('');if(!m.live)lit(650);if(heard&&m.id)store.set('plop-mic-ok',m.id);clearTimeout(m.t);if(!m.done)m.t=setTimeout(finish,3500)};
-      rec.onerror=e=>{if(m.rec===rec)m.err=e.error};rec.onend=()=>{if(m.rec===rec)m.end()};
+      const rec=new Speech();rec.lang=accent(lang);rec.continuous=true;rec.interimResults=true;
+      try{if(Speech.available&&await Speech.available({langs:[rec.lang],processLocally:true})==='available')rec.processLocally=true}catch{}
+      if(mic!==m||m.done)return;if(track&&track.readyState!=='live')return m.end();m.rec=rec;const t0=Date.now();
+      rec.onresult=e=>{if(m.rec!==rec)return;heard=[...e.results].map(r=>r[0].transcript.trim()).filter(Boolean).join(' ');if(!heard)return;any=true;m.fast=m.miss=0;draft=box.value=(before?before+gap:'')+heard;box.scrollTop=1e6;say('');if(!m.live)lit(650);if(m.id)store.set('plop-mic-ok',m.id);if(!m.done)rest()};
+      rec.onerror=e=>{if(m.rec===rec)m.err=e.error};
+      // Browsers stop listening after a silence. Unless something is wrong, carry on where the person left off.
+      rec.onend=()=>{
+        if(m.rec!==rec)return;m.rec=null;if(Date.now()-t0<700)m.fast++;else m.fast=0;const shaky=/^(network|aborted)$/.test(m.err)&&++m.miss<3;
+        if(m.done||(m.err&&m.err!=='no-speech'&&!shaky)||m.fast>3||(!any&&(Date.now()-m.from>2e4||(m.live&&m.peak<8e-4))))return m.end();
+        m.err='';if(heard){before=box.value.trim();gap=' ';heard=''}setTimeout(()=>{if(mic===m&&!m.done&&!m.rec)start(track)},120);
+      };
       try{track?rec.start(track):rec.start()}catch{m.end()}
     };
+    // Nobody around: let go of the microphone after two quiet minutes and keep the text.
+    const rest=()=>{clearTimeout(m.t);m.t=setTimeout(()=>{m.quiet=true;m.end()},12e4)};rest();
     if(!OWN){face1('on');say('Listening');return start()}
     // Open the microphone, watch its level on this page only, and move on if it gives no sound at all.
     const plug=async(id,from)=>{
@@ -820,9 +906,9 @@ function talk(){
       let low=1;m.iv=setInterval(()=>{if(ac.state!=='running')return;m.live=true;an.getFloatTimeDomainData(buf);let v=0;for(const x of buf)v=Math.max(v,Math.abs(x));m.peak=Math.max(m.peak,v);if(v>1e-4)low=Math.min(low,v);if(v>Math.max(.02,low*3)){m.loud=true;lit(260)}},60);
       face1('on');say('Listening');if(from){const t=`${from} is silent. Using ${m.name} now, please say it again.`;say(t);const x=$('mic').querySelector('small');if(x)x.textContent=t}
       if(!saved)m.dead=setTimeout(()=>{
-        if(mic!==m||m.done||heard||!m.live||m.peak>=8e-4)return;
+        if(mic!==m||m.done||any||!m.live||m.peak>=8e-4)return;
         const n=l.filter(d=>!m.tried.includes(d.deviceId)&&!virtual(d)).sort((a,b)=>built(b)-built(a))[0];if(!n)return;
-        const was=m.name;clearTimeout(m.t);unplug(m);face1('wait');plug(n.deviceId,was);
+        const was=m.name;unplug(m);face1('wait');plug(n.deviceId,was);
       },2000);
       return start(track);
     };
@@ -832,12 +918,12 @@ function talk(){
   };
   let working=false;
   const go=async()=>{
-    const notes=box.value.trim();if(working)return;if(!notes){box.focus();return say('Say or type something first.')}
-    if(mic)return finish();
+    if(working)return;if(mic)return finish(true);
+    const notes=box.value.trim();if(!notes){box.focus();return say('Say or type something first.')}
     working=true;$('ok').disabled=true;box.readOnly=true;face1('busy');say(claude?'This takes a few seconds.':'');
     let raw=null,plain=false;const mine=box;
     if(claude)try{const[,r]=await api('sort',{method:'POST',body:JSON.stringify({notes,today:ymd(),projects:lines()})});raw=r.tasks}catch{plain=true}
-    if(!Array.isArray(raw))raw=rules(notes,ymd(),lines());
+    if(!Array.isArray(raw))raw=rules(notes,ymd(),lines(),lang);
     if($('s-text')!==mine||!$('dlg').open)return;
     const made=raw.map(asTask).filter(Boolean);
     const back=t=>{working=false;$('ok').disabled=false;box.readOnly=false;face1();say(t)};
@@ -848,7 +934,7 @@ function talk(){
   face1();how();pick();
   if(LOCAL)api('sort').then(([,r])=>{claude=!!r.claude;how()}).catch(()=>{});
   $('no').onclick=()=>$('dlg').close();$('byhand').onclick=()=>open(null,box.value.trim()?{title:box.value.trim().slice(0,140),said:true}:{});
-  if($('mic'))$('mic').onclick=listen;if($('s-lang'))$('s-lang').onchange=e=>{store.set('plop-lang',e.target.value);if(mic){hush();face1();say('')}};
+  if($('mic'))$('mic').onclick=listen;$('s-lang').onchange=e=>{lang=e.target.value;store.set('plop-lang',lang);box.lang=lang;box.placeholder=SAY[lang];if(mic){hush();join=' ';face1();say('');listen()}};
   $('form').onsubmit=e=>{e.preventDefault();go()};box.onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();go()}};
   if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;if($('mic'))$('mic').focus({preventScroll:true});else box.focus({preventScroll:true});
 }

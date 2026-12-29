@@ -119,6 +119,8 @@ test('errors never show folder names', async () => {
   assert.equal(r.code, 500); assert.deepEqual(r.json(), { error: 'Something went wrong' });
   assert.equal((await call('/api/board', { method: 'PUT', headers: me, body: '{' })).code, 400);
   assert.equal((await call('/api/board', { method: 'PUT', headers: me, body: 'x'.repeat(5.1e6) }).catch(() => ({ code: 413 }))).code, 413);
+  // A refused upload must not leave a broken connection behind for the next request.
+  for (let i = 0; i < 3; i++) { const t = Date.now(); await call('/api/board', { method: 'PUT', headers: me, body: 'x'.repeat(5.1e6) }).catch(() => {}); assert.equal((await call('/')).code, 200); assert.ok(Date.now() - t < 3000); }
 });
 
 test('the live demo is built with sample tasks only, and the app never counts visits', async () => {

@@ -104,7 +104,8 @@ const server = http.createServer(async (req, res) => {
   } catch (e) {
     // Details can hold folder names, so they stay in the terminal.
     const known = [400, 413].includes(e.code); if (!known) console.error(e);
-    if (!res.headersSent) send(res, known ? e.code : 500, { error: known ? e.message : 'Something went wrong' });
+    // The rest of an oversized upload is never read, so this connection must not be used again.
+    if (!res.headersSent) send(res, known ? e.code : 500, { error: known ? e.message : 'Something went wrong' }, undefined, e.code === 413 ? { connection: 'close' } : {});
   }
 });
 // The Mac app (mac/) starts this file with --app: it reads PLOP_URL, opens the browser itself, and closing its pipe stops the server.

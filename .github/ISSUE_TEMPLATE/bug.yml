@@ -1,0 +1,17 @@
+name: Something is broken
+description: Tell us what went wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Please cover task names and chat titles in screenshots if they are private.
+  - type: textarea
+    id: what
+    attributes: { label: What happened, and what did you expect? }
+    validations: { required: true }
+  - type: input
+    id: setup
+    attributes: { label: Your setup, placeholder: "macOS 15, Chrome, Mac app" }
+  - type: textarea
+    id: steps
+    attributes: { label: How can we see it too? }

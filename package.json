@@ -1,0 +1,17 @@
+{
+  "name": "plopboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The happy little to-do board. Say what is on your mind, watch it plop in, and open the Claude or Codex chat behind it.",
+  "license": "MIT",
+  "author": "Byron Zhu (https://github.com/byron-zhu)",
+  "homepage": "https://github.com/byron-zhu/plopboard",
+  "repository": { "type": "git", "url": "git+https://github.com/byron-zhu/plopboard.git" },
+  "bugs": "https://github.com/byron-zhu/plopboard/issues",
+  "keywords": ["todo", "tasks", "claude", "claude-code", "codex", "local-first", "dictation"],
+  "type": "module",
+  "bin": { "plopboard": "server.js" },
+  "files": ["server.js", "lib", "index.html", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "node server.js", "test": "node --test", "build:web": "node web/build.js" }
+}

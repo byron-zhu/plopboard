@@ -2,7 +2,7 @@
 <html lang="en" data-web>
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lJdUPWjvJidOYw1sH0Zr6N7hreHKZp48HVe2pTtzpig='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ST1GwtyRD+hbtdkpt/DOioJH08CY5mdjPIX68PJmujI='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Plopboard: the happy to-do board for your Claude and Codex chats</title>
 <meta name="description" content="Say what is on your mind, watch it plop in, and jump back to the exact Claude or Codex chat behind each task. Free, open source and on your own computer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -42,7 +42,7 @@ button{background:none;border:0;padding:0;min-height:44px;text-align:start}
 :focus-visible{outline:2px solid light-dark(#5b8fd6,#8db7ee);outline-offset:2px}
 [hidden]{display:none!important}
 summary{list-style:none}summary::-webkit-details-marker{display:none}
-.wrap{max-width:760px;margin:auto;padding:32px max(20px,env(safe-area-inset-right,0px)) 132px max(20px,env(safe-area-inset-left,0px))}
+.wrap{max-width:760px;margin:auto;padding:32px max(20px,env(safe-area-inset-right,0px)) 172px max(20px,env(safe-area-inset-left,0px))}
 section.view:not(.on){display:none}
 h1,.vh{font-size:26px;line-height:1.35;font-weight:600;letter-spacing:-.005em;word-spacing:.06em;word-break:keep-all;overflow-wrap:anywhere}
 .sub{color:var(--soft);font-size:15px;margin-bottom:2px}.sub:empty{display:none}
@@ -75,15 +75,16 @@ ul.card{padding:6px 0}
 .row.ok .plop-dot .sh{width:18px;height:18px;opacity:.5}.row.ok .tx b{color:var(--soft)}
 .chat{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:44px;padding:0 16px;border-radius:22px;background:var(--fill);color:var(--ink);text-decoration:none;font-size:14px}
 .chat span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.chat em{flex:none}
-.go svg,.chat svg{width:21px;height:21px}.go .sp,.chat .sp{fill:currentColor;stroke:none}.chat svg,.chat em{color:var(--go)}.chat em{font-weight:600}.chat.far{color:var(--soft)}.chat.far svg{color:inherit}
+.go svg,.chat svg{width:21px;height:21px}.go .sp,.chat .sp{fill:currentColor;stroke:none}.chat svg,.chat em{color:var(--go)}.chat em{font-weight:600}.chat em i{font-style:normal}@media(max-width:479px){.chat em i{display:none}}.chat.far{color:var(--soft)}.chat.far svg{color:inherit}
 .now .chat{margin-top:14px}.now .chat+.btns{margin-top:10px}.chats{display:grid;justify-items:start;gap:8px}.chats:empty{display:none}
 .none,.foot{color:var(--soft);font-size:14px}.none{padding:12px 18px}.foot{display:flex;flex-wrap:wrap;gap:6px 18px;margin:28px 4px 0;font-size:13px}.foot a{color:inherit;text-underline-offset:3px}.foot a:hover,.foot button:hover{color:var(--ink)}.foot button{display:inline-flex;align-items:center;gap:6px;min-height:0;font-size:inherit}.foot button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linecap:round}.tel p{color:var(--soft)}.tel .btns{margin-top:18px}.tel ol{margin:16px 0 12px;padding-left:22px}.tel li{margin:6px 0}.tel li::marker{color:var(--soft)}.tel .how{font-size:13px;line-height:1.55}.tel .btns+.how{margin-top:14px}.qr{display:block;width:min(232px,70vw);margin:4px auto 0;border-radius:18px;background:#fff}.qr path{fill:#17120f}
-@media(min-width:1180px){.foot .fb{position:fixed;right:24px;bottom:18px;z-index:2;text-decoration:none}.foot #ph{position:fixed;right:24px;bottom:46px;z-index:2}.foot a:hover{text-decoration:underline}}
+.ft{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px}@media(max-width:899px){.foot .ft>*{display:inline-flex;align-items:center;min-height:44px}}@media(min-width:1180px){.ft{position:fixed;right:24px;bottom:18px;z-index:2;flex-direction:column;align-items:flex-end;gap:9px}.ft a{text-decoration:none}.ft a:hover{text-decoration:underline}}body[data-tab=chats] .ft [data-tab]{display:none}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{min-height:44px;padding:0 14px;border-radius:22px;font-size:14px;color:var(--soft);text-align:center;white-space:nowrap}
 .seg button[aria-pressed=true]{background:light-dark(#e9e9ee,#34343e);color:var(--ink);font-weight:500}
 details.g,.day{margin-top:12px;overflow:clip}
 details.g>summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 14px;align-items:center;min-height:62px;padding:8px 18px}
+details.g>summary:focus-visible{outline-offset:-3px;border-radius:24px}
 details.g>summary b{font-size:16px;font-weight:500}details.g>summary span{font-size:14px;color:var(--soft);text-align:end}
 details.g>summary>.sh{width:24px;height:24px}
 details.g>div{padding-bottom:8px}details.g h2{margin:8px 18px 0;font-size:13px;font-weight:500}
@@ -119,6 +120,8 @@ textarea{min-height:80px;resize:vertical;line-height:1.6}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .edit{border-top:1px solid var(--line)}.edit>summary{min-height:48px;display:flex;align-items:center;font-size:15px;color:var(--soft)}.edit>summary::after{content:"";width:7px;height:7px;border:solid;border-width:0 1.5px 1.5px 0;rotate:45deg;margin:-4px 4px 0 auto}.edit[open]>summary::after{rotate:225deg;margin-top:4px}
 .edit>div{display:grid;gap:16px;padding-top:6px}
+.dl .lnk{margin-left:12px;color:var(--go);padding:10px 0;margin-block:-10px}.mv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}.mv[hidden]{display:none}.mv p{grid-column:1/-1;font-size:14px;color:var(--soft);margin-top:4px}.places{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.places .sec{background:var(--fill);color:var(--ink);max-width:100%;overflow-wrap:anywhere}
+.ren{min-height:44px;padding:0 22px;font-size:14px;color:var(--soft)}
 fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 18px}legend{font-size:14px;color:var(--soft);padding:0}
 #form fieldset label{display:flex;align-items:center;gap:7px;font-size:15px;min-height:44px}fieldset input{width:18px;height:18px;min-height:0;accent-color:#5b8fd6}
 .quick{display:flex;flex-wrap:wrap;gap:6px}.quick .sec{background:var(--fill);color:var(--ink)}
@@ -221,7 +224,6 @@ nav em{font-style:normal;font-weight:500;margin-left:5px;color:var(--soft);font-
 @media(prefers-reduced-motion:no-preference){#mic.on i{animation:ring 1.8s ease-out infinite}#mic.hear .wv s{animation:wave .42s ease-in-out infinite alternate}.wv s:nth-child(2){animation-duration:.31s!important}.wv s:nth-child(3){animation-duration:.5s!important}.wv s:nth-child(4){animation-duration:.36s!important}.wv s:nth-child(5){animation-duration:.46s!important}#mic.hear .mo{animation:chat .17s ease-in-out infinite alternate}@keyframes wave{from{scale:1 .2}to{scale:1 .95}}@keyframes chat{from{scale:1 .45}to{scale:1.15 1.35}}#mic.busy .pal{animation:nod .9s ease-in-out infinite alternate}@keyframes ring{from{opacity:.45;scale:1}to{opacity:0;scale:1.5}}@keyframes nod{from{rotate:-7deg}to{rotate:7deg}}}
 @media(prefers-reduced-motion:reduce){#mic.on i{opacity:.3;scale:1.15}#mic.hear .wv s{scale:1 .6}}
 .now .chat+.chat{margin-top:8px}.chat.tie{justify-self:start;background:none;padding:0 14px 0 0;color:var(--go);font-weight:600}.chat[hidden],.pick[hidden]{display:none}
-@media(max-width:899px){nav{width:min(400px,calc(100vw - 24px));grid-template-columns:repeat(5,1fr)}}
 @media(min-width:900px){.row.conv .plop-dot{width:68px}}
 .row>.plop-dot,.row>.ck{position:relative;inset:auto;float:none;grid-area:1/1;background:none}.row>.tx{grid-area:1/2}.row>.go{grid-area:1/3}
 @media(hover:hover){#cl button:hover{background:var(--fill)}}
@@ -236,6 +238,7 @@ nav em{font-style:normal;font-weight:500;margin-left:5px;color:var(--soft);font-
 #web,#tip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin:0 0 26px;color:var(--soft);font-size:15px;line-height:1.5}#web p,#tip p{flex:1 1 300px;max-width:62ch}#tip>div{display:flex;flex-wrap:wrap;gap:6px}#web[hidden],#tip[hidden]{display:none}#tip b{display:block;color:var(--ink);font-weight:600}#web a{color:inherit;text-underline-offset:3px}#web a:hover{color:var(--ink)}#web .sec,#tip .sec{background:var(--card);color:var(--ink);box-shadow:0 2px 10px rgb(60 40 20/.07)}@media(hover:hover){#web .sec:hover,#tip .sec:hover{background:var(--fill)}}.sw{display:flex;align-items:flex-start;gap:12px;min-height:44px;padding:10px 0;font-size:15px;line-height:1.5}.sw input{flex:none;width:20px;height:20px;min-height:0;margin:1px 0 0;accent-color:#2a5fe6}.sw b{font-weight:600}.sw span{color:var(--soft);display:block;font-size:14px;font-weight:400}#autos{margin:0 0 14px}#autos:empty{display:none}
 @media(max-width:899px){.fit>span{display:none}.fit .seg button{flex:1 1 auto;padding:0 6px}}
 #h{text-wrap:balance}
+#autos p,#ask p{color:var(--soft);font-size:14px;line-height:1.55;max-width:62ch;margin:0 0 10px}#autos p{padding-left:32px}.bring .quote{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:12px 0 0}.bring q{flex:1 1 240px;color:var(--ink);font-weight:500;quotes:none;background:var(--fill);border-radius:14px;padding:10px 14px}.bring li .btns{margin:10px 0 18px}.bring li{color:var(--ink)}.bring .how{margin-top:16px}.bring .sec,.now [data-help]{background:var(--fill);color:var(--ink)}.lnk{background:none;border:0;padding:0;min-height:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 </style>
 </head>
 <body data-tab="today">
@@ -243,7 +246,6 @@ nav em{font-style:normal;font-weight:500;margin-left:5px;color:var(--soft);font-
   <button data-tab="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/></svg>Today</button>
   <button data-tab="plan"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Plan</button>
   <button data-tab="all"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg><span>All<em id="an"></em></span></button>
-  <button data-tab="chats"><svg viewBox="0 0 24 24"><path d="M21 11.5a8 8 0 0 1-8 8H4l1.8-3.4A8 8 0 1 1 21 11.5Z"/></svg>Chats</button>
   <button id="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add</button>
 </nav>
 <main class="wrap">
@@ -276,6 +278,7 @@ nav em{font-style:normal;font-weight:500;margin-left:5px;color:var(--soft);font-
     <p class="vh" role="heading" aria-level="1">Your AI chats</p>
     <p class="tot" id="ct"></p>
     <div id="autos"></div>
+    <div id="ask"></div>
     <div class="find"><input id="cq" type="search" placeholder="Search chats" aria-label="Search chats"><select id="ca" aria-label="Filter by app"><option value="">All apps</option><option>Claude</option><option>Codex</option></select></div>
     <div id="convs"></div>
   </section>
@@ -295,7 +298,7 @@ const BLANK={tasks:[],wins:{},game:{},prefs:{},seen:{}};
 let state=BLANK,rev='',tasks=[],prefs={},wins={},game={},convs=[],closed=[],SHOW=[],loaded=false,cur=null,timer,far=false,many=30;
 const f={tab:'today',by:'line',fit:0,q:'',cq:'',app:''},opened=new Set();
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
-try{const s=JSON.parse(store.get('plop-view')||'{}');if(['today','plan','all','chats'].includes(s.tab))f.tab=s.tab;if(['line','tier'].includes(s.by))f.by=s.by}catch{}
+try{const s=JSON.parse(store.get('plop-view')||'{}');if(['today','plan','all'].includes(s.tab))f.tab=s.tab;if(['line','tier'].includes(s.by))f.by=s.by}catch{}
 const keep=()=>store.set('plop-view',JSON.stringify({tab:f.tab,by:f.by}));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -313,7 +316,16 @@ const things=n=>n===1?'1 thing':n+' things';
 const mine=t=>t.status==='todo';
 const tier=t=>[1,2,3].includes(Number(t.tier))?Number(t.tier):2;
 const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(36).padStart(2,'0')).join('');
-const REST='Everything else',lineOf=t=>t.line||REST,lines=()=>[...new Set(tasks.map(t=>t.line).filter(Boolean))];
+const REST='Everything else',lineOf=t=>homeOf(t)||REST,lines=()=>[...new Set(tasks.map(t=>home(t.line)).filter(Boolean))];
+/* Chats name the same project in different ways: "Web shop" and "web-shop", "Shop" and "Shop app", "OAK" and "OAK木工坊". They share one place, under the shortest name. The tasks keep the name they came with. A name the person chose always wins, and new tasks that come with the old name follow it. */
+const flat=l=>l.normalize('NFKC').toLowerCase().replace(/[\s\-_.·/]+/g,''),kin=(a,b)=>{const x=flat(a),y=flat(b),z=y.slice(x.length);return x===y||x.length>1&&y.startsWith(x)&&(/^(app|site|website|project|repo)$/.test(z)||/[a-z\d]$/.test(x)&&/^[\u3400-\u9fff]{1,4}$/.test(z))};
+let heads=new Map(),headsOf;
+const tag=l=>flat(l)||l,home=l=>{if(!l)return'';if(headsOf!==tasks){headsOf=tasks;heads=new Map();const N=prefs.names||{},H=[...new Set(Object.values(N))];for(const n of [...new Set(tasks.map(t=>t.line).filter(Boolean))].sort((a,b)=>flat(a).length-flat(b).length)){let h=Object.hasOwn(N,tag(n))?N[tag(n)]:H.find(h=>kin(h,n));if(!h)H.push(h=n);heads.set(n,h)}}return heads.get(l)||l};
+/* A task without a project belongs to the one its title names, however it got here, until the person says otherwise. */
+const guess=(text,to)=>{const t=String(text||'').normalize('NFKC').toLowerCase(),f=flat(t);let best='',size=1;for(const [n,h] of to)for(const name of [n,h]){const w=name.normalize('NFKC').toLowerCase().split(/[\s\-_.·/]+/).filter(Boolean),k=flat(name).length;if(k<=size)continue;if(/[\u3040-\u9fff\uac00-\ud7af]/.test(name)?f.includes(flat(name)):w.length&&new RegExp('(?<![\\p{Script=Latin}\\d])'+w.map(x=>x.replace(/[^\p{L}\d]/gu,'\\$&')).join('[\\s\\-_.·/]*')+'(?![\\p{Script=Latin}\\d])','u').test(t)){best=h;size=k}}return best};
+let found=new Map(),foundOf;
+const homeOf=t=>{if(t.line||t.kept)return home(t.line);if(foundOf!==tasks){foundOf=tasks;found=new Map();home('-')}if(!found.has(t.title))found.set(t.title,guess(t.title,heads));return found.get(t.title)};
+const named=(x,was)=>{const n=x.replace(/\s+/g,' ').trim().slice(0,40);return n&&lines().find(l=>l!==was&&tag(l)===tag(n))||n},keepName=(s,n)=>{if(n&&!lines().includes(n))s.prefs.names={...s.prefs.names,[tag(n)]:n}};
 
 /* Storage: a JSON file on this computer through the local app, or this browser on the web. */
 /* On a phone the page came with a key in its address, and shows it with every request. */
@@ -370,16 +382,16 @@ const busy=c=>c.at&&Date.now()-c.at<9e4;
 const ago=c=>{const m=(Date.now()-c.at)/6e4;return busy(c)?'Active now':m<60?Math.round(m)+' min ago':m<1440?Math.round(m/60)+' h ago':m<10080?Math.round(m/1440)+' d ago':md(ymd(new Date(c.at)))};
 const jump=(c,cls,inner)=>{const h=safe(c.url),a=`class="${cls}" data-chat="${esc(c.key)}" aria-label="${AWAY&&!h.startsWith('https')?'On your computer:':h?'Open':'Copy the command to resume'} ${esc(c.app)} chat: ${esc(c.name)}"`;return h&&(LOCAL&&!AWAY||h.startsWith('https'))?`<a ${a} href="${esc(h)}"${h.startsWith('https')?' target="_blank" rel="noopener noreferrer"':''}>${inner}</a>`:`<button type="button" ${a}>${inner}</button>`};
 const LAPTOP='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.500" y="5" width="15" height="10.500" rx="2"/><path d="M2.500 19h19"/></svg>';
-const pill=c=>AWAY&&!safe(c.url).startsWith('https')?jump(c,'chat far',`${LAPTOP}<span>${esc(c.name)}</span>`):jump(c,'chat',`${safe(c.url)?BUB:COPY}<span>${esc(c.name)}</span><em>${safe(c.url)?'Open in '+esc(c.app):'Copy command'}</em>`);
+const pill=c=>AWAY&&!safe(c.url).startsWith('https')?jump(c,'chat far',`${LAPTOP}<span>${esc(c.name)}</span>`):jump(c,'chat',`${safe(c.url)?BUB:COPY}<span>${esc(c.name)}</span><em>${safe(c.url)?'<i>Open in </i>'+esc(c.app)+(/^https:\/\/claude\.ai\/chat\//.test(c.url)?' Chat':/^claude:/.test(c.url)?' Code':''):'Copy command'}</em>`);
 const tick=k=>`<svg class="tick${k?' pale':''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 12.500l3.800 3.800 7.400-8.300"/></svg>`;
-const row=(t,x='',bare)=>`<li class="row"><button class="ck" data-ok="${esc(t.id)}" title="Mark as done" aria-label="Done: ${esc(t.title)}">${bare?'<i class="ring"></i>':mini(t,34)}${tick(!bare&&INKS[look(t)[0]][2])}</button><button class="tx" data-id="${esc(t.id)}"><b>${esc(t.title)}</b><span>${bits(dur(est(t)),bare?'':esc(t.line),x||dueText(t))}</span></button></li>`;
-const off=(t,s='',ok)=>`<li class="row off${ok?' ok':''}"><i class="plop-dot" style="--c:${col(t.line)}">${ok?mini(t,28,1):''}</i><button class="tx" data-id="${esc(t.id)}"><b>${esc(t.title)}</b><span>${bits(...[].concat(s))}</span></button></li>`;
+const row=(t,x='',bare)=>`<li class="row"><button class="ck" data-ok="${esc(t.id)}" title="Mark as done" aria-label="Done: ${esc(t.title)}">${bare?'<i class="ring"></i>':mini(t,34)}${tick(!bare&&INKS[look(t)[0]][2])}</button><button class="tx" data-id="${esc(t.id)}"><b>${esc(t.title)}</b><span>${bits(dur(est(t)),bare?'':esc(homeOf(t)),x||dueText(t))}</span></button></li>`;
+const off=(t,s='',ok)=>`<li class="row off${ok?' ok':''}"><i class="plop-dot" style="--c:${col(homeOf(t))}">${ok?mini(t,28,1):''}</i><button class="tx" data-id="${esc(t.id)}"><b>${esc(t.title)}</b><span>${bits(...[].concat(s))}</span></button></li>`;
 const list=(a,fn,c='')=>a.length?`<ul class="${c}">${a.map(x=>fn(x)).join('')}</ul>`:'';
 
 /* The little ones: one per task. Colour, shape and face come from the task id. */
 const INKS=[['#3f78ff','#2a5fe6',1],['#ffcf33','#ffcf33'],['#ffa9cc','#ffa9cc'],['#1f8f6c','#0d5c46',1],['#c6b0f5','#c6b0f5'],['#f9703a','#f4632a'],['#bfe86d','#bce66a'],['#a83259','#741b3a',1]].map(([n,d,k])=>[n,`light-dark(${d},${n})`,k]);
 const FORM=[[0,0],[6,.075],['q',3.4],[5,.1],[4,.13],[8,.055],[3,.085],[7,.06],['q',4.6],[10,.05],[0,0]];
-const LOOKS=[[5,1],[0,2],[1,5],[3,4],[4,0],[2,3]],lineLook=l=>{const i=lines().indexOf(l);return i<0?null:LOOKS[i%6]};
+const LOOKS=[[5,1],[0,2],[1,5],[3,4],[4,0],[2,3]],lineLook=l=>{const i=lines().indexOf(home(l));return i<0?null:LOOKS[i%6]};
 const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return(h^h>>>16)>>>0};
 const col=l=>{const k=lineLook(l);return k?INKS[k[0]][1]:'#a9a6b8'};
 const PD={},path=s=>PD[s]??=(()=>{const[n,k]=FORM[s],p=[];let m=0;for(let i=0;i<96;i++){const a=i/96*6.28319,q=n==='q'?(Math.abs(Math.cos(a))**k+Math.abs(Math.sin(a))**k)**(-1/k):n==='e'?1-k*Math.cos(a)-k*.4*Math.cos(2*a):1+k*Math.cos(n*a-1.5708);p.push([a,q]);m=Math.max(m,q)}return'M'+p.map(([a,q])=>(Math.cos(a)*q/m*48).toFixed(1)+' '+(Math.sin(a)*q/m*48).toFixed(1)).join('L')+'Z'})();
@@ -595,14 +607,14 @@ function draw(){
 }
 /* Chats that wait for their person come onto the board by themselves, and leave it once the chat is finished.
    The Claude app notes which ones wait. For the others, Claude Code can read the last reply, but only after a clear yes. */
-const RECENT=60*864e5,SETTLE=18e5;let ai=false,underway=false,syncing=false,reading=false,tried=0;
+const RECENT=60*864e5,SETTLE=18e5;let ai=false,underway=false,syncing=false,reading=false,tried=0,stuck=null,here={},asked=false;
 const linkOf=({key,app,name,url,cmd,folder})=>({key,app,name,url,cmd,folder});
 const taskOf=(c,x)=>({id:uid(),at:now(),doneAt:'',title:c.name,note:'',line:c.folder||'',due:'',min:15,tier:2,status:'todo',start:'',pin:'',links:[linkOf(c)],...x});
 /* Until Claude has written a chat up, its task keeps short words of its own: the next step if that reads like one, else the name of the chat. */
 const neat=x=>String(x||'').replace(/\*\*|__|`/g,'').replace(/\s+/g,' ').trim().replace(/[.。]$/,''),wide=x=>[...x].reduce((n,c)=>n+(c>'\u2e80'?2:1),0);
 const folder=x=>/^(scratch|te?mp|untitled|files?)\b|\d{4}-\d\d|[\da-f]{8}/i.test(x)?'':x;
 const fromChat=(c,v)=>{const n=neat(v.next),step=n&&wide(n)<=60&&!/[?？;；]/.test(n);let name=neat(c.name),t='';for(const ch of name){if(wide(t+ch)>58){t=t.trim()+'…';break}t+=ch}
-  return taskOf(c,{title:step?n:t,note:step?'':n.slice(0,300),line:folder(c.folder||''),min:v.min||10,auto:v.at,from:[v.key],raw:1})};
+  return taskOf(c,{title:step?n:t,note:step?'':n.slice(0,300),line:guess(name+' '+n,heads)||folder(c.folder||''),min:v.min||10,auto:v.at,from:[v.key],raw:1})};
 const settled=c=>Date.now()-c.at>SETTLE&&Date.now()-c.at<RECENT,unsure=()=>convs.filter(c=>!c.state&&!c.job&&settled(c));
 const noted=()=>[...convs.filter(c=>c.state&&!c.job&&(c.state==='done'||settled(c))).map(c=>({key:c.key,at:c.at,waiting:c.state==='waiting',next:c.next})),...closed.map(c=>({...c,waiting:false,closed:true}))];
 const chatsOf=t=>(t.links||[]).map(l=>l.key).filter(Boolean),left=t=>t.from||chatsOf(t),when=t=>Date.parse(String(t.doneAt).replace(' ','T'))||0;
@@ -638,7 +650,7 @@ function write(s,L,skip){
     if(!t){t=taskOf(C[0]);s.tasks.push(t);r.add.push(t)}else if(t.status==='done'){Object.assign(t,{status:'todo',doneAt:'',start:'',pin:''});r.add.push(t)}else r.set.push(t);
     if((r.add.includes(t)||t.raw)&&t.status==='todo'&&!t.start&&!t.pin)t.status=w.later?'later':'todo';
     const from=[...new Set([...open.flatMap(left),...C.map(c=>c.key)])],have=new Map([...open.flatMap(t=>t.links||[]),...C.map(linkOf)].map(l=>[l.key||l.url,l]));
-    Object.assign(t,{title:w.title,note:w.note,line:w.project||(t.raw?'':t.line),min:w.min,tier:w.priority,due:pd(w.due)?w.due:'',links:[...have.values()],from,auto:Math.max(...C.map(c=>c.at),...open.map(t=>t.auto))});delete t.raw;
+    Object.assign(t,{title:w.title,note:w.note,line:t.kept?t.line:w.project||(t.raw?'':t.line),min:w.min,tier:w.priority,due:pd(w.due)?w.due:'',links:[...have.values()],from,auto:Math.max(...C.map(c=>c.at),...open.map(t=>t.auto))});delete t.raw;
     for(const c of C)s.seen[c.key]=1;for(const o of open)if(o!==t){s.tasks.splice(s.tasks.indexOf(o),1);r.gone.push(o)}
   }
   for(const c of skip){
@@ -651,9 +663,9 @@ function write(s,L,skip){
 function inOrder(r){const L=[...r.set||[],...r.add],b=Date.now()-L.length*1e3;L.forEach((t,i)=>{const d=new Date(b+i*1e3);t.at=ymd(d)+' '+[d.getHours(),d.getMinutes(),d.getSeconds()].map(pad).join(':')});return r}
 async function apply(work,say,extra){
   const dry=work(structuredClone(state)),some=r=>r.add.length+r.done.length+(r.gone||[]).length+(r.set||[]).length;if(!some(dry)&&!dry.part&&!extra)return dry;
-  let r=dry,was,ask;await commit(s=>{was=structuredClone(s.tasks);ask=ai&&extra&&s.prefs.check===undefined&&structuredClone(s.seen||{});r=work(s);extra?.(s)});
+  let r=dry,was,ask;await commit(s=>{was=structuredClone(s.tasks);const c=s.prefs.check,seen=structuredClone(s.seen||{});r=work(s);extra?.(s);ask=c===undefined&&s.prefs.check!==undefined&&seen});
   const n=r.add.length,m=r.done.length,D=new Set(r.done.map(t=>t.id)),hit=new Set([...r.add,...r.done,...r.set||[]].map(t=>t.id)),gone=new Set((r.gone||[]).map(t=>t.id)),msg=say?.(r)??[n?`${n===1?'1 chat is':n+' chats are'} waiting for you, now on your board.`:'',m?(m===1?`“${r.done[0].title.slice(0,40)}” is finished.`:`${m} tasks are finished.`):''].filter(Boolean).join(' ');
-  if(msg&&some(r))toast(msg,()=>commit(s=>{const at=new Map(s.tasks.map(t=>[t.id,t.auto])),back=t=>{const o={...t,auto:at.get(t.id)??t.auto};delete o.raw;return o};
+  if(msg&&some(r))toast(msg,()=>commit(s=>{const at=new Map(s.tasks.map(t=>[t.id,t.auto])),back=t=>{const o={...t,auto:at.get(t.id)??t.auto};if(!ask)delete o.raw;return o};
     s.tasks=[...s.tasks.filter(t=>!hit.has(t.id)),...was.filter(t=>hit.has(t.id)||gone.has(t.id)).map(back)];for(const t of was)if(gone.has(t.id))for(const k of chatsOf(t))s.seen[k]=1;for(const k in s.wins)if(D.has(s.wins[k].task))delete s.wins[k];
     if(ask){delete s.prefs.check;delete s.prefs.checkedAt;s.seen=ask}}),12000);
   return r;
@@ -664,10 +676,11 @@ const unwritten=()=>[...new Set([...noted().filter(v=>v.waiting).flatMap(v=>{con
 async function sync(){
   if(!LOCAL||!loaded||syncing||reading||prefs.auto===0||document.querySelector('dialog[open]')||!$('toast').hidden)return;
   if(!prefs.auto&&(tasks.length||!convs.length))return;
-  syncing=true;const ask=ai&&prefs.check===undefined; // Nothing goes on the board until the person has chosen who writes it.
+  syncing=true;
   try{
-    if(!prefs.auto)return void await(ask?commit(s=>{s.prefs.auto=1}):apply(s=>sift(s,[...noted(),...five()]),null,s=>{s.prefs.auto=1;s.prefs.check=0}));
-    if(prefs.check!==1||!ai)return void await apply(s=>sift(s,noted().filter(v=>!ask||!v.waiting)));
+    // What the Claude app noted needs no sign-in and nobody's help, so a new board starts with that. Claude Code can improve on it later.
+    if(!prefs.auto)return void await apply(s=>sift(s,noted()),null,s=>{s.prefs.auto=1});
+    if(prefs.check!==1||!ai)return void await apply(s=>sift(s,noted()));
     const r=await apply(s=>sift(s,noted().filter(v=>!v.waiting)));if(r.done.length)return;
     const old=Date.now()-(prefs.checkedAt||0),moved=tasks.some(t=>t.auto&&t.status==='todo'&&left(t).some(k=>unsure().some(c=>c.key===k&&c.at>t.auto))),due=old>72e6||moved&&old>SETTLE;
     if((due||unwritten().length)&&Date.now()-tried>SETTLE)try{await check(due)}catch{await apply(s=>sift(s,noted()))}
@@ -676,7 +689,7 @@ async function sync(){
 async function check(all=true){
   if(reading)return;tried=Date.now();reading=true;tip();
   try{
-    const first=!prefs.checkedAt,t0=Date.now(),since=!all?t0:first?0:prefs.checkedAt-SETTLE,projects=[...new Set(tasks.filter(t=>!t.raw&&t.line).map(t=>t.line))];
+    const first=!prefs.checkedAt,t0=Date.now(),since=!all?t0:first?0:prefs.checkedAt-SETTLE,projects=[...new Set(tasks.filter(t=>!t.raw&&t.line).map(t=>home(t.line)))];
     const[,r]=await api('review',{method:'POST',body:JSON.stringify({since,keys:unwritten(),projects})});reading=false;
     const L=[...r.tasks].sort((a,b)=>a.priority-b.priority||Math.max(...b.chats.map(c=>c.at))-Math.max(...a.chats.map(c=>c.at)));
     const x=await apply(s=>{const d=sift(s,r.quiet.map(c=>({...c,waiting:false}))),w=write(s,L,r.skip);return{...w,done:d.done,part:d.part}},first?x=>{const L=[...x.add,...x.set],k=L.filter(t=>t.status==='later').length,n=L.length-k;return L.length?`${n===1?'1 task is':n+' tasks are'} ready.${k?` ${k} more can wait in Someday.`:''}`:''}:null,s=>{s.prefs.auto=s.prefs.check=1;if(all&&!r.missed)s.prefs.checkedAt=t0});
@@ -684,21 +697,43 @@ async function check(all=true){
   }finally{reading=false;tip()}
 }
 function tip(){
-  if(!LOCAL)return;const w=noted().filter(v=>v.waiting).length,n=unsure().length+w;
-  const h=reading&&!prefs.checkedAt?'<p><b>Reading your chats</b>This takes a minute or two. You can carry on.</p>'
-    :ai&&prefs.check===undefined&&n&&(prefs.auto===1||prefs.auto===undefined&&tasks.length&&w)?`<p><b>Let Claude write your list?</b>It reads the last reply of ${n===1?'your recent chat':`your ${n} recent chats`}, finds what is waiting for you and turns it into short tasks. That text goes to your own Claude account and uses a little of your plan.</p><div><button type="button" class="pri" data-tip="check">Write my list</button>${prefs.auto?`<button type="button" class="sec" data-tip="raw">${w||five().length?'Add them as they are':'Not now'}</button>`:'<button type="button" class="sec" data-tip="no">No thanks</button>'}</div>`
-    :!ai&&prefs.auto===undefined&&tasks.length&&w?`<p><b>${w===1?'1 Claude chat is':w+' Claude chats are'} waiting for you</b>Plopboard can put them here and take them off once they are finished.</p><div><button type="button" class="sec" data-tip="auto">Add them</button><button type="button" class="sec" data-tip="no">No thanks</button></div>`:'';
+  if(!LOCAL)return;const w=noted().filter(v=>v.waiting).length,u=unsure().length,n=u+w,raw=tasks.filter(t=>t.raw&&t.auto&&t.status!=='done').length;
+  const mine='That text goes to your own Claude account and uses a little of your plan.',card=(b,x,...B)=>`<p><b>${b}</b>${x}</p>${B.length?`<div>${B.map(([k,t],i)=>`<button type="button" class="${i||k==='auto'?'sec':'pri'}" data-tip="${k}">${t}</button>`).join('')}</div>`:''}`;
+  const h=reading&&!prefs.checkedAt?card('Reading your chats','This takes a minute or two. You can carry on.')
+    :stuck&&prefs.check===undefined?card(stuck[0],stuck[1]+(raw?' Your tasks are here either way.':''),['check','Try again'],['keep','Not now'])
+    :ai&&prefs.check===undefined&&n&&prefs.auto===1&&raw?card('Want these shorter and clearer?',`Claude Code can reword them${u?` and look through ${u===1?'1 other recent chat':u+' other recent chats'} for more that wait for you`:''}. It reads the last reply of each chat. ${mine}`,['check','Write my list'],['keep','Not now'])
+    :ai&&prefs.check===undefined&&n&&(prefs.auto===1||prefs.auto===undefined&&tasks.length&&w)?card('Let Claude write your list?',`It reads the last reply of ${n===1?'your recent chat':`your ${n} recent chats`}, finds what is waiting for you and turns it into short tasks. ${mine}`,['check','Write my list'],prefs.auto?five().length?['raw','Add the latest as they are']:['keep','Not now']:['no','No thanks'])
+    :!ai&&prefs.auto===undefined&&tasks.length&&w?card(w===1?'1 Claude chat is waiting for you':w+' Claude chats are waiting for you','Plopboard can put them here and take them off once they are finished.',['auto','Add them'],['no','No thanks']):'';
   if(tip.last===h)return;tip.last=h;$('tip').hidden=!h;$('tip').innerHTML=h;
 }
-const WHY={login:`Claude Code is signed out on ${HERE}. Open Terminal${AWAY?' there':''}, type claude and sign in, then try again.`,limit:'Your Claude plan is at its limit for now. Try again later.',offline:'No connection to Claude. Check your internet, then try again.',slow:'Claude took too long. Try again.'};
+/* What went wrong is said in the card that was clicked, so it covers nothing and stays until it is read. */
+const WHY={login:['Claude Code is signed out',`It has its own sign-in, separate from the Claude app. To use it, open Terminal${AWAY?' on your computer':''}, type claude and sign in, then try again.`],limit:['Your Claude plan is at its limit','Try again later.'],offline:['No connection to Claude','Check your internet, then try again.'],slow:['Claude took too long','Try again in a minute.']},LOST=['Claude did not answer','Try again in a minute.'];
 async function answer(k){
+  stuck=null;
   if(k==='auto'){await commit(s=>{s.prefs.auto=1});return sync()}
   if(k==='no')return commit(s=>{s.prefs.auto=0});
+  if(k==='keep')return commit(s=>{s.prefs.check=0});
   if(k==='raw')return apply(s=>sift(s,[...noted(),...five()]),null,s=>{s.prefs.check=0});
-  try{await check()}catch(e){toast(WHY[e.why]||'Claude did not answer. Try again in a minute.')}
+  try{await check()}catch(e){const w=WHY[e.why]||LOST;if(prefs.check===undefined){stuck=w;tip()}else toast(w.join('. '))}
 }
+/* Someone who signs in while the board is open gets the offer when they come back to it. */
+const PHRASE='Put the chats that are waiting for me on Plopboard.';
+const lnk=(d,t)=>`<button type="button" class="lnk" ${d}>${t}</button>`;
+/* Chats from the Chat tab are kept online, so only Claude itself can bring them here. */
+function bring(){
+  const say=`<div class="quote"><q>${PHRASE}</q><button type="button" class="${here.helper||asked?'pri':'sec'}" data-help="copy">Copy</button></div>`;
+  $('form').innerHTML=`<header><h3 id="dt">Chats from Claude’s Chat tab</h3><button type="button" id="no" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div class="tel bring">${here.helper?`<p>Claude can add to your board now. Paste this into a new chat in the Claude app:</p>${say}<p class="how">Say it again whenever you want newer chats. The ones already on your board are skipped.</p>`
+    :`<p>They are kept online, so Plopboard cannot see them. Claude can, and puts the ones that wait for you on your board.</p><ol><li>Add Plopboard to Claude, and choose <b>Install</b> in the window that opens.<div class="btns"><button type="button" class="${asked?'sec':'pri'}" data-help="add">${asked?'Nothing opened? Try again':'Add to Claude'}</button></div></li><li>Paste this into a new chat in the Claude app:${say}</li></ol><p class="how">Looking through your earlier chats is part of the paid Claude plans.</p>`}</div>`;
+  $('no').onclick=()=>$('dlg').close();$('form').onsubmit=e=>e.preventDefault();if(!$('dlg').open){$('dlg').showModal();$('dlg').scrollTop=0}
+}
+async function help(k){
+  if(k==='show')return bring();
+  if(k==='copy'){try{await navigator.clipboard.writeText(PHRASE);toast('Copied. Paste it into a new chat in the Claude app.')}catch{toast(PHRASE,null,20000)}return}
+  try{await api('helper',{method:'POST'});asked=true;bring()}catch{toast('Could not open the Claude app. Is it installed on this computer?')}
+}
+const who=()=>api('sort').then(([,r])=>{const was=ai+JSON.stringify(here);ai=!!r.claude;here={cli:r.cli,app:r.app,helper:r.helper};if(was!==ai+JSON.stringify(here)&&loaded){if(ai&&stuck===WHY.login)stuck=null;draw();if($('dlg').open&&$('form').querySelector('.bring'))bring()}return r});
 async function take(c){
-  const n=taskOf(c,{line:folder(c.folder||'')});await commit(s=>{s.tasks.push(n);(s.seen??={})[c.key]=1});
+  const n=taskOf(c,{line:guess(c.name,heads)||folder(c.folder||'')});await commit(s=>{s.tasks.push(n);(s.seen??={})[c.key]=1});
   const d=schedule().days.find(x=>x.L.some(t=>t.id===n.id))?.d;toast(d?`Added. Planned for ${near(d)}.`:'Added.',()=>commit(s=>{s.tasks=s.tasks.filter(x=>x.id!==n.id)}));
 }
 /* On the web: say what this is, and let people clear the samples and keep a board of their own. */
@@ -725,17 +760,17 @@ function today(S){
   $('pace').textContent=last&&last.d>S.T?`At this pace you finish on ${md(last.d)}`:'';
   if(bare){
     const c=convs.slice(0,5);$('did').innerHTML=$('allgo').innerHTML='';
-    $('now').innerHTML=`<div class="card now"><h3>${c.length?'Start from a chat you already have':'Add your first task'}</h3><p>${c.length?'These are the latest Claude and Codex chats on ${HERE}. Tap + to put one on your board.':'Say or type what is on your mind. Each thing becomes a task that drops in and gets a day.'}</p><div class="btns"><button type="button" class="${$('tip').hidden?'pri':'sec'}" data-new="1">Add a task</button>${WEB?'<button type="button" class="sec" data-demo="1">Show the samples</button>':''}</div></div>`;
+    $('now').innerHTML=`<div class="card now"><h3>${c.length?'Start from a chat you already have':'Add your first task'}</h3><p>${c.length?`These are the latest Claude and Codex chats on ${HERE}. Tap + to put one on your board.`:`${LOCAL?`Plopboard found no Claude Code or Codex chats on ${HERE}, so your board starts empty. `:''}Say or type what is on your mind, and it becomes a task.`}</p><div class="btns"><button type="button" class="${$('tip').hidden?'pri':'sec'}" data-new="1">Add a task</button>${LOCAL&&!AWAY&&here.app&&!here.helper?'<button type="button" class="sec" data-help="show">Bring in my Claude chats</button>':''}${WEB?'<button type="button" class="sec" data-demo="1">Show the samples</button>':''}</div></div>`;
     $('next').innerHTML=c.length?`<h2>Latest chats</h2>${list(c,convRow,'card')}`:'';return;
   }
   const t=L[0],go=S.days.flatMap(x=>x.L),lo={5:0,15:5,30:15,60:30}[f.fit];
   // The time you have, right under the characters. Pick one and the card shows tasks that size instead.
   const fits=f.fit?go.filter(x=>est(x)>lo&&(f.fit===60||est(x)<=f.fit)&&!(pd(x.pin)&&x.pin>S.T)).slice(0,5):[];
-  const body=f.fit?list(fits,x=>row(x))||'<p class="none">Nothing that size. Try another one.</p>':t?`<div class="top">Do this first<span>${dur(est(t))}</span></div><h3>${esc(t.title)}</h3>${t.note?`<p>${esc(t.note)}</p>`:''}<p class="meta">${bits(esc(t.line),dueText(t))}</p>${links(t).slice(0,2).map(pill).join('')||`<button type="button" class="chat tie" data-tie="${esc(t.id)}">${LINK}<span>Link a chat</span></button>`}<div class="btns"><button class="pri" data-ok="${esc(t.id)}">Done</button><button class="sec" data-late="${esc(t.id)}">Tomorrow</button><button class="sec" data-id="${esc(t.id)}">Details</button></div>`:'';
+  const body=f.fit?list(fits,x=>row(x))||'<p class="none">Nothing that size. Try another one.</p>':t?`<div class="top">Do this first<span>${dur(est(t))}</span></div><h3>${esc(t.title)}</h3>${t.note?`<p>${esc(t.note)}</p>`:''}<p class="meta">${bits(esc(homeOf(t)),dueText(t))}</p>${links(t).slice(0,2).map(pill).join('')||`<button type="button" class="chat tie" data-tie="${esc(t.id)}">${LINK}<span>Link a chat</span></button>`}<div class="btns"><button class="pri" data-ok="${esc(t.id)}">Done</button><button class="sec" data-late="${esc(t.id)}">Tomorrow</button><button class="sec" data-id="${esc(t.id)}">Details</button></div>`:'';
   $('now').innerHTML=go.length?`<div class="card now" style="--c:${t?tint(t):'var(--line)'}"><div class="fit"><span>Time</span><div class="seg" id="fit" role="group" aria-label="Pick by time"></div></div>${body}</div>`:'';
   if(go.length)seg($('fit'),[[0,'Any'],[5,'5 min'],[15,'15 min'],[30,'30 min'],[60,'1 h+']],f.fit,'fit');
   $('next').innerHTML=L.length>1&&!f.fit?`<h2>Up next</h2>${list(L.slice(1),x=>row(x),'card')}`:'';
-  $('did').innerHTML=S.did.length?`<details class="g card" data-k="did" ${opened.has('did')?'open':''}><summary><b>Done today</b><span>${S.did.length}</span></summary><div>${list(S.did,x=>off(x,[dur(est(x)),esc(x.line)],1))}</div></details>`:'';
+  $('did').innerHTML=S.did.length?`<details class="g card" data-k="did" ${opened.has('did')?'open':''}><summary><b>Done today</b><span>${S.did.length}</span></summary><div>${list(S.did,x=>off(x,[dur(est(x)),esc(homeOf(x))],1))}</div></details>`:'';
 }
 function plan(S){
   const ds=S.days.filter(x=>x.d>S.T&&x.L.length),end=add(S.T,7),show=far?ds:ds.filter(x=>x.d<=end),more=ds.length-show.length;
@@ -745,7 +780,7 @@ function plan(S){
     const free=n>0&&n<8?`<p class="free">${n>1?`${md(add(pre,1))} to ${md(add(d,-1))}`:md(add(pre,1))}: nothing planned. Go play.</p>`:'';
     return free+`<details class="day card" data-k="${k}" ${opened.has(k)?'open':''}><summary><b>${md(d)}<small>${gap(d,S.T)===1?'Tomorrow':wk(d)}</small></b>${pile(L)}<p>${things(L.length)}, ${dur(L.reduce((a,t)=>a+est(t),0))}</p><p class="nm">${L.map(t=>esc(t.title)).join(', ')}</p></summary><ul>${L.map(x=>row(x)).join('')}</ul></details>`}).join('');
   const later=tasks.filter(t=>t.status==='later');
-  $('days').innerHTML=(html||'<p class="none">Nothing planned after today.</p>')+(more>0||far?`<button class="more" id="far">${far?'Show 7 days':`Show ${more} more day${more===1?'':'s'}`}</button>`:'')+(later.length?`<h2>Someday</h2>${list(later,t=>off(t,esc(t.line)),'card')}`:'');
+  $('days').innerHTML=(html||'<p class="none">Nothing planned after today.</p>')+(more>0||far?`<button class="more" id="far">${far?'Show 7 days':`Show ${more} more day${more===1?'':'s'}`}</button>`:'')+(later.length?`<h2>Someday</h2>${list(later,t=>off(t,esc(homeOf(t))),'card')}`:'');
 }
 function count(){
   const m=tasks.filter(mine),o=s=>tasks.filter(t=>t.status===s).length;
@@ -756,26 +791,29 @@ function count(){
 $('allgo').onclick=e=>{e.preventDefault();document.querySelector('nav [data-tab=all]').click();scrollTo(0,0)};
 function allv(){
   seg($('by'),[['line','By project'],['tier','By priority']],f.by,'by');
-  const q=f.q.toLowerCase(),v=tasks.filter(t=>!q||[t.title,t.note,t.line,...(t.links||[]).map(c=>c.name)].join(' ').toLowerCase().includes(q));
+  const q=f.q.toLowerCase(),v=tasks.filter(t=>!q||[t.title,t.note,t.line,homeOf(t),...(t.links||[]).map(c=>c.name)].join(' ').toLowerCase().includes(q));
   const sort=(a,b)=>tier(a)-tier(b)||(a.due||'9999').localeCompare(b.due||'9999');
   const box=(k,n,s,body)=>`<details class="g card" data-k="${esc(k)}" ${q||opened.has(k)?'open':''}><summary>${badge(k)}<b>${esc(n)}</b><span>${s}</span></summary><div>${body}</div></details>`;
   const part=(n,l,fn)=>l.length?`<h2>${n}</h2><ul>${l.map(t=>fn(t)).join('')}</ul>`:'';
   const total=l=>l.length?`${l.length} to do, ${dur(l.reduce((a,t)=>a+est(t),0))}`:'All done';
   const h=f.by==='tier'?TIER.map(([k,n])=>{const l=v.filter(t=>mine(t)&&tier(t)===+k).sort(sort);return box('t'+k,n,total(l),l.length?`<ul>${l.map(t=>row(t)).join('')}</ul>`:'<p class="none">Nothing here.</p>')}).join('')
-  :[...lines(),REST].map(k=>{
+  :[...lines(),REST].map(k=>[k,v.some(t=>lineOf(t)===k&&t.status!=='done')]).sort((a,b)=>b[1]-a[1]).map(([k])=>{
     const l=v.filter(t=>lineOf(t)===k);if(!l.length)return'';const me=l.filter(mine).sort(sort);
-    return box(k,k,total(me),part('To do',me,t=>row(t,'',1))+part('Someday',l.filter(t=>t.status==='later'),t=>off(t))+part('Done',l.filter(t=>t.status==='done').sort((a,b)=>(b.doneAt||'').localeCompare(a.doneAt||'')).slice(0,40),t=>off(t,pd((t.doneAt||'').slice(0,10))?md(t.doneAt.slice(0,10)):'')));
+    return box(k,k,total(me),part('To do',me,t=>row(t,'',1))+part('Someday',l.filter(t=>t.status==='later'),t=>off(t))+part('Done',l.filter(t=>t.status==='done').sort((a,b)=>(b.doneAt||'').localeCompare(a.doneAt||'')).slice(0,40),t=>off(t,pd((t.doneAt||'').slice(0,10))?md(t.doneAt.slice(0,10)):''))+(k===REST?'':`<button type="button" class="ren" data-ren="${esc(k)}">Rename project</button>`));
   }).join('');
   $('groups').innerHTML=h||`<p class="none">${q?'No match. Try another word.':'Nothing here yet.'}</p>`;
 }
 function chatv(){
   const q=f.cq.toLowerCase(),v=convs.filter(c=>(!f.app||c.app===f.app)&&(!q||(c.name+' '+c.folder).toLowerCase().includes(q))),T=ymd(),wkAgo=add(T,-7),g=[['Today',[]],['This week',[]],['Earlier',[]]];
   for(const c of v.slice(0,many)){const d=ymd(new Date(c.at));g[d>=T?0:d>wkAgo?1:2][1].push(c)}
-  $('ct').textContent=convs.length?(LOCAL?`Read from ${HERE}.`+(prefs.check===1?'':(AWAY?'':' Titles never leave it.')):'Sample chats. The app lists the real ones on your computer.'):'';
+  $('ct').textContent=convs.length?(LOCAL?`Claude Code and Codex chats on ${HERE}. Press + to make one a task.`:'Sample chats. The app lists the real ones on your computer.'):'';
   $('convs').innerHTML=g.filter(x=>x[1].length).map(([n,l])=>`<h2>${n}</h2>${list(l,convRow,'card')}`).join('')+(v.length>many?`<button class="more" id="many">Show more</button>`:'')||`<p class="none">${convs.length?'No match. Try another word.':WEB?'A website cannot see the chats on your computer. The app can. Here, paste the link of a Claude or ChatGPT web chat into any task, and one click opens it again.':'No chats found on this computer. Start one in Claude or Codex and it shows up here.'}</p>`;
   $('cq').parentNode.hidden=WEB&&!convs.length;
-  const A=LOCAL&&convs.length?`<label class="sw"><input type="checkbox" data-auto="1" ${prefs.auto===1?'checked':''}><b>Add chats that are waiting for me<span>From the last two months. They leave when the chat is finished.</span></b></label>${ai&&prefs.auto===1?`<label class="sw"><input type="checkbox" data-check="1" ${prefs.check===1?'checked':''}><b>Let Claude write the tasks<span>It reads the last reply of chats that changed and turns them into short tasks. That text goes to your own Claude account.</span></b></label>`:''}`:'';
+  // One switch for everything that fills the board. Better words are one line under it, and that line says what is read.
+  const A=LOCAL&&convs.length?`<label class="sw"><input type="checkbox" data-auto="1" ${prefs.auto===1?'checked':''}><b>Add tasks for me<span>Chats that wait for you become tasks, and leave when they are finished.</span></b></label>${prefs.auto!==1||!$('tip').hidden?'':ai?prefs.check===1?`<p>Claude Code words them for you. The last reply of each chat goes to your own Claude account. ${lnk('data-words="0"','Stop')}</p>`:`<p>Claude Code can make them short and clear. It reads the last reply of each chat, through your own Claude account. ${lnk('data-words="1"','Turn on')}</p>`:here.cli?`<p>Claude Code can make them short and clear once it is signed in. It has its own sign-in: open Terminal${AWAY?' on your computer':''}, type claude and sign in.</p>`:''}`:'';
   if($('autos').dataset.h!==A){$('autos').dataset.h=A;$('autos').innerHTML=A}
+  const B=!LOCAL||AWAY||!here.app?'':here.helper?`<p>Chats from Claude’s Chat tab come in through Claude. ${lnk('data-help="show"','How it works')}</p>`:`<p>Do you use Claude’s Chat tab? ${lnk('data-help="show"','Bring in those chats too')}</p>`;
+  if($('ask').dataset.h!==B){$('ask').dataset.h=B;$('ask').innerHTML=B}
 }
 function toast(msg,undo,ms=7000){
   clearTimeout(timer);const t=$('toast'),b=t.lastElementChild;t.firstElementChild.textContent=msg;b.hidden=!undo;
@@ -808,6 +846,30 @@ function card(key){
   $('no').onclick=()=>$('dlg').close();$('form').onsubmit=e=>e.preventDefault();
   if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;
 }
+/* One way to choose a project: tap one that is there, or type a new name. */
+function places(box,was,label,value,go,done,none){
+  const L=lines().filter(l=>l!==was).sort((a,b)=>a.localeCompare(b));
+  const type=`<label>${label}<input id="p-name" maxlength="40" value="${esc(value)}" autocomplete="off"></label><button type="button" class="pri" id="p-go">${go}</button>`,pick=L.length||none&&was?`${value?'<p>Or make it part of</p>':''}<div class="places">${L.map((l,i)=>`<button type="button" class="sec" data-p="${i}">${esc(l)}</button>`).join('')}${none&&was?'<button type="button" class="sec" data-p="-1">No project</button>':''}</div>`:'';
+  box.innerHTML=value?type+pick:pick+type;
+  const i=$('p-name'),send=()=>{if(!i.value.trim())return i.focus();done(i.value)};
+  $('p-go').onclick=send;i.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();send()}};
+  box.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>done(L[b.dataset.p]||''));
+}
+function rename(was){
+  hush();cur=null;
+  $('form').innerHTML=`<header><h3 id="dt">Rename ${esc(was)}</h3><button type="button" id="no" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div class="mv" id="mp"></div>`;
+  places($('mp'),was,'Project name',was,'Save',async x=>{
+    const n=named(x,was);if(n===was)return $('dlg').close();
+    const joins=lines().includes(n),old=prefs.names||{},L=new Map(tasks.filter(t=>homeOf(t)===was).map(t=>[t.id,t.line]));
+    try{
+      await commit(s=>{const N={...s.prefs.names};for(const k in N)if(N[k]===was)N[k]=n;for(const l of [was,n,...L.values()])N[tag(l)]=n;s.prefs.names=N;for(const t of s.tasks)if(L.has(t.id))t.line=n});
+      if(opened.delete(was))opened.add(n);$('dlg').close();draw();
+      toast(joins?`${was} is now part of ${n}.`:`Now called ${n}.`,()=>{opened.add(was);return commit(s=>{s.prefs.names=old;for(const t of s.tasks)if(L.has(t.id))t.line=L.get(t.id)})});
+    }catch(x){fail(x)}
+  });
+  $('no').onclick=()=>$('dlg').close();$('form').onsubmit=e=>e.preventDefault();
+  if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;before=filled();$('p-name').select();
+}
 function open(id,seed={},tie=false){
   hush();
   const isNew=!id,t=isNew?{status:'todo',min:15,tier:2,...seed}:tasks.find(x=>x.id===id);if(!t)return;cur=id||null;
@@ -815,15 +877,15 @@ function open(id,seed={},tie=false){
   const when=isNew?`<label>When<select id="e-when">${opt([['any','Fit it in for me'],['today','Today'],['tomorrow','From tomorrow'],['week','Next week'],['later','Someday']],'any')}</select></label>`:`<label>Priority<select id="e-tier">${opt(TIER,tier(t))}</select></label>`;
   const main=`<label>${isNew?'What needs doing?':'Task'}<input id="e-title" maxlength="140" value="${esc(t.title)}" autocomplete="off"></label><div class="two"><label>Time<select id="e-min">${minOpt(t)}</select></label>${when}</div>`;
   const chat=`${isNew?'':`<button type="button" class="chat tie" id="tie">${LINK}<span></span></button>`}<div class="pick" id="pick" ${isNew?'':'hidden'}><label>Link a chat<input id="e-chat" type="search" placeholder="${convs.length?'Search chats or paste a link':'Paste a chat link'}" autocomplete="off"></label><ul id="cl"></ul></div>`;
-  const more=`<div class="two"><label>Project<input id="e-line" list="ll" maxlength="40" value="${esc(t.line)}" autocomplete="off"></label><label>Due date<input id="e-due" type="date" value="${esc(t.due)}"></label></div><datalist id="ll">${lines().map(l=>`<option value="${esc(l)}">`).join('')}</datalist>${isNew?`<label>Priority<select id="e-tier">${opt(TIER,tier(t))}</select></label>`:''}<label>Notes<textarea id="e-note">${esc(t.note)}</textarea></label>`;
+  const dueBox=`<label>Due date<input id="e-due" type="date" value="${esc(t.due)}"></label>`,more=`${isNew?`<div class="two"><label>Project<input id="e-line" list="ll" maxlength="40" value="${esc(t.line)}" autocomplete="off"></label>${dueBox}</div><datalist id="ll">${lines().map(l=>`<option value="${esc(l)}">`).join('')}</datalist><label>Priority<select id="e-tier">${opt(TIER,tier(t))}</select></label>`:dueBox}<label>Notes<textarea id="e-note">${esc(t.note)}</textarea></label>`;
   const bar=`<div class="save"><button type="submit" class="pri" id="ok">${isNew?'Add task':'Save changes'}</button>${isNew?'':'<button type="button" id="del">Delete</button>'}</div>`;
-  const info=isNew?[]:[['Notes',t.note],['Due',pd(t.due)?near(t.due):''],['Project',t.line],['Done',t.status==='done'?String(t.doneAt||'').slice(0,16):'']].filter(x=>x[1]);
+  const info=isNew?[]:[['Notes',t.note],['Due',pd(t.due)?near(t.due):''],['Done',t.status==='done'?String(t.doneAt||'').slice(0,16):'']].filter(x=>x[1]);
   $('form').innerHTML=`<header><h3 id="dt">${isNew?'Add a task':esc(t.title)}</h3><button type="button" id="no" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>`+(isNew?`${main}<div class="chats" id="lk"></div>${chat}<details class="edit"><summary>Add details</summary><div>${more}</div></details>${bar}`
-    :`<div class="quick">${live?`<button type="button" class="pri" data-ok="${esc(id)}">Done</button>${nowIds.has(id)?'':`<button type="button" class="sec" data-go="today" data-for="${esc(id)}">Today</button>`}<button type="button" class="sec" data-go="tomorrow" data-for="${esc(id)}">Tomorrow</button><button type="button" class="sec" data-go="week" data-for="${esc(id)}">Next week</button>`:`<button type="button" class="pri" data-go="any" data-for="${esc(id)}">${t.status==='done'?'Do it again':'Put on the board'}</button>`}</div><div class="chats" id="lk"></div>${chat}<dl class="dl">${info.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><details class="edit"><summary>Edit</summary><div>${main}${more}${bar}</div></details>`);
+    :`<div class="quick">${live?`<button type="button" class="pri" data-ok="${esc(id)}">Done</button>${nowIds.has(id)?'':`<button type="button" class="sec" data-go="today" data-for="${esc(id)}">Today</button>`}<button type="button" class="sec" data-go="tomorrow" data-for="${esc(id)}">Tomorrow</button><button type="button" class="sec" data-go="week" data-for="${esc(id)}">Next week</button>`:`<button type="button" class="pri" data-go="any" data-for="${esc(id)}">${t.status==='done'?'Do it again':'Put on the board'}</button>`}</div><div class="chats" id="lk"></div>${chat}<dl class="dl">${info.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}<div><dt>Project</dt><dd><span id="pn">${esc(homeOf(t)||'None')}</span><button type="button" class="lnk" id="mv" aria-expanded="false">Change</button></dd></div></dl><div class="mv" id="mp" hidden></div><details class="edit"><summary>Edit</summary><div>${main}${more}${bar}</div></details>`);
   const showLinks=()=>{if($('tie'))$('tie').querySelector('span').textContent=L.length?'Link another chat':'Link a chat';$('lk').innerHTML=links({links:L}).map(c=>`<div class="lkd">${pill(c)}<button type="button" class="x" data-un="${esc(c.key)}" aria-label="Unlink ${esc(c.name)}"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>`).join('')};
   const seek=on=>{if(isNew)return;$('pick').hidden=!on;$('tie').hidden=on;if(on)$('e-chat').focus()};
   const SITE={'claude.ai':'Claude','chatgpt.com':'ChatGPT'},hunt=()=>{
-    const q=$('e-chat').value.trim(),u=/^https:\/\/\S+$/.test(q)?q:'';let host='';try{host=u&&new URL(u).hostname.replace(/^www\./,'')}catch{}
+    const q=$('e-chat').value.trim(),u=/^https:\/\/\S+$/.test(q)?q.replace(/^(https:\/\/(?:claude\.ai|chatgpt\.com)\/(?:[\w./-]*\/)?(?:chat|c)\/[\w-]+)[/?#].*$/,'$1'):'';let host='';try{host=u&&new URL(u).hostname.replace(/^www\./,'')}catch{}
     const c=host?[{key:'Link:'+u,app:SITE[host]||host,name:SITE[host]?SITE[host]+' chat':u.replace(/^https:\/\/(www\.)?/,'').slice(0,90),url:u,folder:'',cmd:''}]:convs.filter(c=>!L.some(l=>l.key===c.key)&&(!q||(c.name+' '+c.folder+' '+c.app).toLowerCase().includes(q.toLowerCase()))).slice(0,q?6:3);
     $('cl').innerHTML=c.map((x,i)=>`<li><button type="button" data-i="${i}"><b>${esc(x.name)}</b><span>${bits(esc(x.app),esc(x.folder),x.at?ago(x):'')}</span></button></li>`).join('')||(q?'<li class="none">No match.</li>':'');
     $('cl').onclick=async e=>{const b=e.target.closest('[data-i]');if(!b)return;const{key,app,name,url,cmd,folder}=c[b.dataset.i];L.push({key,app,name,url,cmd,folder});if(!$('e-title').value.trim())$('e-title').value=name;$('e-chat').value='';showLinks();hunt();if(!isNew)try{await edit(id,{links:L});seek(false);$('lk').querySelector('.lkd:last-child .chat')?.focus()}catch(x){fail(x)}};
@@ -831,18 +893,27 @@ function open(id,seed={},tie=false){
   showLinks();hunt();$('e-chat').oninput=hunt;if($('tie'))$('tie').onclick=()=>seek(true);
   $('e-chat').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('cl').querySelector('[data-i]')?.click()}};
   $('lk').onclick=async e=>{const b=e.target.closest('[data-un]');if(!b)return;L=L.filter(c=>c.key!==b.dataset.un);showLinks();hunt();if(!isNew)try{await edit(id,{links:L})}catch(x){fail(x)}};
+  if(!isNew)$('mv').onclick=()=>{
+    const on=$('mp').hidden,b=$('mv'),shut=()=>{$('mp').hidden=true;$('mp').innerHTML='';b.textContent='Change';b.setAttribute('aria-expanded',false)};if(!on)return shut();
+    $('mp').hidden=false;b.textContent='Cancel';b.setAttribute('aria-expanded',true);
+    places($('mp'),homeOf(tasks.find(x=>x.id===id)||{}),'Or a new project','','Move',async n=>{
+      const o=tasks.find(x=>x.id===id),was=o?.line||'',kept=o?.kept;if(!o)return;n=named(n);
+      try{await commit(s=>{keepName(s,n);const x=s.tasks.find(x=>x.id===id);if(x)Object.assign(x,{line:n,kept:1})});if($('pn')&&cur===id){$('pn').textContent=n||'None';shut();b.focus()}
+        toast(n?`Moved to ${n}.`:'Not in a project now.',async()=>{await commit(s=>{const x=s.tasks.find(x=>x.id===id);if(x)Object.assign(x,{line:was,kept})});if($('pn')&&cur===id)$('pn').textContent=homeOf(tasks.find(x=>x.id===id)||{})||'None'})}catch(x){fail(x)}
+    },1);
+  };
   $('no').onclick=()=>$('dlg').close();
   $('form').onsubmit=async e=>{
     e.preventDefault();const g=k=>$('e-'+k).value.trim(),title=g('title');if(!title){$('e-title').focus();return toast('Give it a name first.')}
-    const o={title,note:g('note'),line:g('line'),due:g('due'),min:Number(g('min')),tier:Number(g('tier')),links:L,auto:0};$('ok').disabled=true;
+    const o={title,note:g('note'),due:g('due'),min:Number(g('min')),tier:Number(g('tier')),links:L,auto:0};$('ok').disabled=true;
     try{
-      if(isNew){const n={id:uid(),at:now(),doneAt:'',...o,...whenOf(g('when'))};await commit(s=>{s.tasks.push(n)});if(seed.said)draft='';$('dlg').close();const d=schedule().days.find(x=>x.L.some(t=>t.id===n.id))?.d;toast(d?`Added. Planned for ${near(d)}.`:'Added to someday.',()=>commit(s=>{s.tasks=s.tasks.filter(x=>x.id!==n.id)}))}
+      if(isNew){const n={id:uid(),at:now(),doneAt:'',...o,line:named(g('line')),...whenOf(g('when'))};await commit(s=>{keepName(s,n.line);s.tasks.push(n)});if(seed.said)draft='';$('dlg').close();const d=schedule().days.find(x=>x.L.some(t=>t.id===n.id))?.d;toast(d?`Added. Planned for ${near(d)}.`:'Added to someday.',()=>commit(s=>{s.tasks=s.tasks.filter(x=>x.id!==n.id)}))}
       else{$('dlg').close();await save(id,o,'Saved.')}
     }catch(x){fail(x);if($('ok'))$('ok').disabled=false}
   };
   if(!isNew)$('del').onclick=async e=>{
     if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='Tap again to delete';return}
-    try{await commit(s=>{s.tasks=s.tasks.filter(x=>x.id!==id)});$('dlg').close();toast('Deleted.',()=>commit(s=>{s.tasks.push(t)}))}catch(x){fail(x)}
+    try{const was=structuredClone(state.seen||{});await commit(s=>{s.tasks=s.tasks.filter(x=>x.id!==id);s.seen??={};for(const k of chatsOf(t))s.seen[k]=k.startsWith('Link:')?Date.now():1});$('dlg').close();toast('Deleted.',()=>commit(s=>{s.tasks.push(t);for(const k of chatsOf(t))if(k in was)s.seen[k]=was[k];else delete s.seen[k]}))}catch(x){fail(x)}
   };
   if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;before=filled();if(isNew&&!t.title)$('e-title').focus({preventScroll:true});if(tie)seek(true);
 }
@@ -950,7 +1021,7 @@ function enRules(text,T,projects=[]){
 const asTask=o=>{
   const T=ymd(),title=String(o?.title||'').replace(/\s+/g,' ').trim().slice(0,140);if(!title)return null;
   const d=pd(o.day)?o.day:'',n=Math.round(+o.min);
-  return{id:uid(),at:now(),doneAt:'',title,note:'',line:lines().find(l=>l===o.project)||'',due:pd(o.due)?o.due:'',min:n>0?Math.min(n,600):15,tier:[1,2,3].includes(+o.priority)?+o.priority:2,links:[],status:o.day==='someday'?'later':'todo',start:'',pin:d&&d<T?T:d};
+  return{id:uid(),at:now(),doneAt:'',title,note:'',line:o.project?lines().find(l=>tag(l)===tag(String(o.project)))||'':'',due:pd(o.due)?o.due:'',min:n>0?Math.min(n,600):15,tier:[1,2,3].includes(+o.priority)?+o.priority:2,links:[],status:o.day==='someday'?'later':'todo',start:'',pin:d&&d<T?T:d};
 };
 let mic=null,claude=false,draft='',join='\n';
 // Browsers only listen on secure pages. A phone reaches this one over plain Wi-Fi, so there the keyboard does the listening.
@@ -1063,7 +1134,7 @@ function talk(){
 function added(made,plain){
   const ids=new Set(made.map(t=>t.id)),D=schedule().days,n=made.length;
   const day=t=>{const d=D.find(x=>x.L.some(y=>y.id===t.id))?.d;return t.status==='later'?'Someday':d?near(d).replace(/^./,c=>c.toUpperCase()):''};
-  $('form').innerHTML=`<header><h3 id="dt">${n===1?'Added 1 task':`Added ${n} tasks`}</h3><button type="button" id="no" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><p class="tot">${plain?'Claude did not answer, so these were sorted with simple rules. ':''}Tap one to change it.</p><div class="put">${list(made,t=>`<li class="row off"><i class="plop-dot">${mini(t,36,1)}</i><button type="button" class="tx" data-id="${esc(t.id)}"><b>${esc(t.title)}</b><span>${bits(day(t),dur(est(t)),t.due?'Due '+near(t.due):'',esc(t.line))}</span></button></li>`)}</div><div class="save"><button type="submit" class="pri" id="ok">Looks good</button><button type="button" class="sec" id="undo">Undo</button><button type="button" class="sec" id="again">Add more</button></div>`;
+  $('form').innerHTML=`<header><h3 id="dt">${n===1?'Added 1 task':`Added ${n} tasks`}</h3><button type="button" id="no" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><p class="tot">${plain?'Claude did not answer, so these were sorted with simple rules. ':''}Tap one to change it.</p><div class="put">${list(made,t=>`<li class="row off"><i class="plop-dot">${mini(t,36,1)}</i><button type="button" class="tx" data-id="${esc(t.id)}"><b>${esc(t.title)}</b><span>${bits(day(t),dur(est(t)),t.due?'Due '+near(t.due):'',esc(homeOf(t)))}</span></button></li>`)}</div><div class="save"><button type="submit" class="pri" id="ok">Looks good</button><button type="button" class="sec" id="undo">Undo</button><button type="button" class="sec" id="again">Add more</button></div>`;
   $('no').onclick=()=>$('dlg').close();$('form').onsubmit=e=>{e.preventDefault();$('dlg').close()};$('again').onclick=talk;
   $('undo').onclick=async()=>{try{await commit(s=>{s.tasks=s.tasks.filter(t=>!ids.has(t.id))});$('dlg').close();toast('Taken back.')}catch(x){fail(x)}};
   $('dlg').scrollTop=0;$('ok').focus({preventScroll:true});
@@ -1092,6 +1163,7 @@ document.addEventListener('click',async e=>{
   else if(d.id)open(d.id);
   else if(d.tie)open(d.tie,{},true);
   else if(d.card)card(d.card);
+  else if(d.ren)rename(d.ren);
   else if(d.fit){f.fit=+d.fit;draw();$('fit')?.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})}
   else if(d.by){f.by=d.by;keep();draw()}
   else if(b.id==='far'){far=!far;draw()}
@@ -1101,13 +1173,15 @@ document.addEventListener('click',async e=>{
   else if(d.demo)commit(s=>Object.assign(s,sample())).catch(fail);
   else if(d.take){const c=convs.find(x=>x.key===d.take);if(c){b.disabled=true;try{await take(c);if($('dlg').open)$('dlg').close()}catch(x){b.disabled=false;fail(x)}}}
   else if(d.tip)answer(d.tip).catch(fail);
+  else if(d.help)help(d.help);
+  else if(d.words)(d.words==='1'?answer('check'):commit(s=>{s.prefs.check=0})).catch(fail);
   else if(d.ok||d.late||d.go){
     const q=b.getBoundingClientRect(),X=q.left+q.width/2,Y=q.top+q.height/2;if(d.ok)wake();b.disabled=true;
     try{if($('dlg').open)$('dlg').close();await(d.ok?doneIt(d.ok,X,Y):d.late?save(d.late,whenOf('tomorrow'),MOVED.tomorrow):save(d.for,{...whenOf(d.go),doneAt:''},MOVED[d.go]))}catch(x){fail(x)}b.disabled=false;
   }
 });
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k&&!f.q)e.target.open?opened.add(k):opened.delete(k)},true);
-document.addEventListener('change',async e=>{const d=e.target.dataset||{};try{if(d.auto){await commit(s=>{s.prefs.auto=e.target.checked?1:0});if(prefs.auto)await sync()}else if(d.check){if(e.target.checked)await answer('check');else await commit(s=>{s.prefs.check=0})}}catch(x){fail(x)}});
+document.addEventListener('change',async e=>{const d=e.target.dataset||{};try{if(d.auto){await commit(s=>{s.prefs.auto=e.target.checked?1:0});if(prefs.auto)await sync()}}catch(x){fail(x)}});
 $('budget').onchange=e=>commit(s=>{s.prefs.budget=+e.target.value}).catch(fail);
 $('q').oninput=e=>{f.q=e.target.value.trim();draw()};
 $('cq').oninput=e=>{f.cq=e.target.value.trim();many=30;draw()};
@@ -1122,9 +1196,9 @@ $('dlg').onclose=()=>{hush();cur=null;document.body.append($('toast'));draw()};
 addEventListener('resize',()=>{if($('pit').clientWidth&&$('pit').clientWidth!==W0)draw()});
 const again2=()=>{if(document.hidden)return;if(!loaded&&AWAY)return void start();pull().catch(()=>{});look4();draw()};
 if(!LOCAL)addEventListener('storage',e=>{if(e.key===KEY&&!document.querySelector('dialog[open]'))pull()});
-document.addEventListener('visibilitychange',again2);addEventListener('focus',()=>{if(!loaded&&AWAY)return;pull().catch(()=>{});look4()});
-/* With a phone on the same board, a tick on one shows up on the other within seconds. */
-if(LOCAL)setInterval(()=>{if((AWAY||shared)&&loaded&&!document.hidden&&!document.querySelector('dialog[open]'))pull().catch(()=>{})},4000);
+document.addEventListener('visibilitychange',again2);addEventListener('focus',()=>{if(!loaded&&AWAY)return;pull().catch(()=>{});if(LOCAL&&(!ai||here.app&&!here.helper))who().catch(()=>{});look4()});
+/* A tick on the phone, a chat from the browser button or one from Claude shows up within seconds. */
+if(LOCAL)setInterval(()=>{if(loaded&&!document.hidden&&!document.querySelector('dialog[open]'))pull().catch(()=>{})},4000);
 /* A board left open overnight moves on to the new day by itself. */
 let day=ymd();setInterval(()=>{if(document.hidden)return;look4();if(day!==ymd()&&!document.querySelector('dialog[open]')){day=ymd();draw()}},20000);
 
@@ -1147,7 +1221,7 @@ function sample(){
   ],wins:{w1:{task:'d-old1',at:add(T,-1)+' 10:00:00',min:20},w2:{task:'d-old2',at:add(T,-1)+' 15:00:00',min:15}},game:{},prefs:{}};
 }
 /* The same board on a phone: a code to scan, shown only after a clear yes, and gone again with one tap. */
-let shared=false;const TEL='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M11 17.800h2"/></svg>';
+let shared=false;const TALK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8 8 0 0 1-8 8H4l1.800-3.400A8 8 0 1 1 21 11.500Z"/></svg>',TEL='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M11 17.800h2"/></svg>';
 function door(n=0){
   hush();cur=null;const X='<button type="button" id="no" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
   const show=(title,inner)=>{$('form').innerHTML=`<header><h3 id="dt">${title}</h3>${X}</header><div class="tel">${inner}</div>`;$('no').onclick=()=>$('dlg').close();$('form').onsubmit=e=>e.preventDefault();if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0};
@@ -1162,13 +1236,18 @@ function door(n=0){
   api('phone').then(([,r])=>{shared=r.on;look(r)}).catch(()=>toast(`${APP} is not running. Open it again, then retry.`));
 }
 async function start(){
+  // Opened as a file from the folder, this page has no Plopboard behind it. Samples here would look like the real thing.
+  if(location.protocol==='file:'&&!WEB){
+    f.tab='today';draw();document.querySelector('nav').style.display='none';$('foot').hidden=true;$('tbody').hidden=false;$('stamp').textContent='';$('h').textContent='This is only the page, not Plopboard itself';
+    return void($('now').innerHTML='<div class="card now"><h3>Close this page and open Plopboard</h3><p>Got the app? Double-click Plopboard. Got the code from GitHub? Run node server.js in this folder and open the link it shows. Then your own chats are here.</p></div>');
+  }
   if(!LOCAL){const d=sample();adopt(saved()||d,'');loaded=true;return draw()}
-  try{await Promise.all([look4(),api('board').then(([,r])=>adopt(r.data,r.rev)),api('sort').then(([,r])=>{ai=!!r.claude;underway=!!r.busy}).catch(()=>{})]);loaded=true;draw();setTimeout(()=>(underway&&ai&&prefs.check===undefined&&prefs.auto?answer('check'):sync()).catch(()=>{}),600)}
+  try{await Promise.all([look4(),api('board').then(([,r])=>adopt(r.data,r.rev)),who().then(r=>{underway=!!r.busy}).catch(()=>{})]);loaded=true;draw();setTimeout(()=>(underway&&ai&&prefs.check===undefined&&prefs.auto?answer('check'):sync()).catch(()=>{}),600)}
   catch{$('h').textContent=AWAY?'Cannot reach your computer':'Cannot read your board';$('stamp').textContent=AWAY?'Check that it is awake, that Plopboard is running and that both use the same Wi-Fi.':`Open ${APP} again, then reload this page.`}
   if(LOCAL&&!AWAY)api('phone').then(([,r])=>{shared=r.on}).catch(()=>{});
 }
 {const a=(c,u,x)=>`<a class="${c}" href="${u}" target="_blank" rel="noopener noreferrer">${x}</a>`;
-$('foot').innerHTML=(LOCAL?'':`<span>Changes stay in this browser.</span>`)+(LOCAL&&!AWAY?`<button type="button" id="ph">${TEL}Use on your phone</button>`:'')+a('fb',REPO+'/issues/new/choose','Feedback');if($('ph'))$('ph').onclick=()=>door()}
+$('foot').innerHTML=(LOCAL?'':`<span>Changes stay in this browser.</span>`)+`<div class="ft"><button type="button" data-tab="chats">${TALK}Your chats</button>${LOCAL&&!AWAY?`<button type="button" id="ph">${TEL}Use on your phone</button>`:''}${a('fb',REPO+'/issues/new/choose','Feedback')}${LOCAL&&!AWAY&&document.documentElement.dataset.v?a('ver',REPO+'/releases/latest','Version '+document.documentElement.dataset.v):''}</div>`;if($('ph'))$('ph').onclick=()=>door()}
 wake();start();
 }
 </script>

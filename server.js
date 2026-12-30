@@ -1,18 +1,19 @@
 #!/usr/bin/env node
 import http from 'node:http';
 import fs from 'node:fs/promises';
-import os from 'node:os';
 import path from 'node:path';
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { chats } from './lib/chats.js';
-import { findClaude, sortNotes } from './lib/sort.js';
+import { DIR, FILE, load, update, isObj } from './lib/store.js';
+import { chats, claudeAppDirs } from './lib/chats.js';
+import { findClaude, signedIn, sortNotes } from './lib/sort.js';
 import { review } from './lib/waiting.js';
 import { phone } from './lib/phone.js';
+import { pack } from './lib/helper.js';
+import { clip, BUTTON } from './lib/clip.js';
 
-const HOME = path.dirname(fileURLToPath(import.meta.url)), PAGE = path.join(HOME, 'index.html'), ICON = path.join(HOME, 'web/apple-touch-icon.png');
-const DIR = process.env.PLOP_HOME || path.join(os.homedir(), '.plopboard'), FILE = path.join(DIR, 'board.json');
+const HOME = path.dirname(fileURLToPath(import.meta.url)), VERSION = JSON.parse(await fs.readFile(path.join(HOME, 'package.json'), 'utf8')).version, PAGE = path.join(HOME, process.env.PLOP_PAGE || 'index.html'), ICON = path.join(HOME, 'web/apple-touch-icon.png');
 const arg = k => { const i = process.argv.indexOf(k); return i < 0 ? '' : process.argv[i + 1] || ''; };
 const PORT = Number(arg('--port') || process.env.PORT || 4747), DEMO = process.argv.includes('--demo'), AI = !process.argv.includes('--no-ai'), APP = process.argv.includes('--app');
 const MAX = 5e6;
@@ -29,34 +30,13 @@ const PLAIN = Object.fromEntries(Object.entries(HEAD).filter(([k]) => k !== 'cro
 const pageHead = (html, pics = '') => ({ 'content-security-policy': csp([...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`).join(' ')).replace('img-src', 'img-src' + pics) });
 const send = (res, code, body, type = 'application/json', extra) => { res.writeHead(code, { ...(res.plain ? PLAIN : HEAD), ...extra, 'content-type': type + '; charset=utf-8' }); res.end(type === 'application/json' ? JSON.stringify(body) : body); };
 
-const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
-const board = raw => { try { const b = JSON.parse(raw); return isObj(b?.data) && Array.isArray(b.data.tasks) ? { rev: String(b.rev || ''), data: b.data } : null; } catch { return null; } };
-const load = async () => {
-  let raw; try { raw = await fs.readFile(FILE, 'utf8'); } catch (e) { if (e.code === 'ENOENT') return { rev: '', data: null }; throw e; }
-  const now = board(raw); if (now) return now;
-  // The file is damaged. Set it aside and go back to the previous version, or to an empty board, so one bad file never locks anyone out.
-  const old = await fs.readFile(FILE + '.bak', 'utf8').catch(() => ''), last = board(old);
-  await fs.rename(FILE, FILE + '.damaged');
-  if (!last) return { rev: '', data: null };
-  await fs.writeFile(FILE, old, { mode: 0o600 });
-  return last;
-};
 const words = (l, n, max) => (Array.isArray(l) ? l : []).filter(x => typeof x === 'string').slice(0, n).map(x => x.slice(0, max));
-let queue = Promise.resolve(), sorting = false, running = null, kept = null;
+let sorting = false, running = null, kept = null;
 // Sorting uses the person's own Claude plan and opening starts an app, so a stuck page can never do either without end.
-const limits = { sort: [[6, 6e4], [60, 36e5]], review: [[2, 6e4], [8, 36e5]], open: [[20, 6e4]] }, used = { sort: [], review: [], open: [] };
+const limits = { sort: [[6, 6e4], [60, 36e5]], review: [[2, 6e4], [8, 36e5]], open: [[20, 6e4]], clip: [[60, 6e4]] }, used = { sort: [], review: [], open: [], clip: [] };
 const allow = k => { const n = Date.now(), l = used[k] = used[k].filter(t => n - t < 36e5); if (limits[k].some(([max, ms]) => l.filter(t => n - t < ms).length >= max)) return false; l.push(n); return true; };
 const fresh = k => !!k && Date.now() - k.at < 6e5;
-const save = (rev, data) => queue = queue.catch(() => {}).then(async () => {
-  const cur = await load();
-  if (cur.rev !== rev) return { code: 409, body: cur };
-  const next = { rev: randomUUID(), data };
-  await fs.mkdir(DIR, { recursive: true, mode: 0o700 });
-  if (cur.data) await fs.copyFile(FILE, FILE + '.bak');
-  await fs.writeFile(FILE + '.tmp', JSON.stringify(next, null, 1), { mode: 0o600 });
-  await fs.rename(FILE + '.tmp', FILE);
-  return { code: 200, body: { rev: next.rev } };
-});
+const save = async (rev, data) => { const r = await update(cur => cur.rev === rev ? data : null); return r.saved ? { code: 200, body: { rev: r.rev } } : { code: 409, body: { rev: r.rev, data: r.data } }; };
 async function body(req) {
   const parts = []; let n = 0;
   for await (const c of req) { n += c.length; if (n > MAX) throw Object.assign(new Error('Too large'), { code: 413 }); parts.push(c); }
@@ -67,7 +47,7 @@ async function body(req) {
 const CHAT = /^(claude:\/\/claude\.ai\/epitaxy\/local_[\w-]{8,80}|codex:\/\/threads\/[\w-]{8,80})$/;
 const opener = link => process.env.PLOP_OPEN ? [process.env.PLOP_OPEN, [link]] : process.platform === 'darwin' ? ['open', [link]] : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', link]] : ['xdg-open', [link]];
 const launch = link => new Promise(ok => {
-  const c = spawn(...opener(link), { stdio: 'ignore', detached: true }), t = setTimeout(() => ok(true), 4000);
+  const c = spawn(...opener(link), { stdio: 'ignore', detached: process.platform !== 'win32', windowsHide: true }), t = setTimeout(() => ok(true), 4000);
   c.on('error', () => { clearTimeout(t); ok(false); }).on('exit', code => { clearTimeout(t); ok(code === 0); }).unref();
 });
 
@@ -86,20 +66,29 @@ const handler = away => async (req, res) => {
       if ((url === '/' || url.startsWith('/p/')) && req.method === 'GET') {
         if (!door.lets(url.slice(3))) return send(res, 404, GONE, 'text/html');
         const page = await fs.readFile(PAGE, 'utf8');
-        return send(res, 200, page.replace('<html lang="en">', '<html lang="en" data-local data-phone>').replace('</title>', '</title>\n<link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Plopboard"><meta name="mobile-web-app-capable" content="yes">'), 'text/html', pageHead(page, " 'self'"));
+        return send(res, 200, page.replace('<html lang="en">', `<html lang="en" data-local data-phone data-v="${VERSION}">`).replace('</title>', '</title>\n<link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Plopboard"><meta name="mobile-web-app-capable" content="yes">'), 'text/html', pageHead(page, " 'self'"));
       }
       if (!PHONE.includes(url)) return send(res, 404, { error: 'Not found' });
       if (!door.lets(req.headers['x-plop-key'])) return send(res, 403, { error: 'Forbidden' });
     }
     if (url === '/' && req.method === 'GET') {
       const page = await fs.readFile(PAGE, 'utf8');
-      return send(res, 200, DEMO ? page : page.replace('<html lang="en">', '<html lang="en" data-local>'), 'text/html', pageHead(page));
+      return send(res, 200, DEMO ? page : page.replace('<html lang="en">', `<html lang="en" data-local data-v="${VERSION}">`), 'text/html', pageHead(page));
     }
     if (!url.startsWith('/api/') || DEMO) return send(res, 404, { error: 'Not found' });
     const origin = req.headers.origin;
+    // The browser button is the one other caller, and this is the one address it may use. An empty message only asks whether this is Plopboard.
+    if (url === '/api/clip' && req.method === 'POST' && req.headers['x-plop'] === '1' && origin === BUTTON) {
+      const b = await body(req);
+      if (!isObj(b)) return send(res, 400, { error: 'Bad request' });
+      if (!Object.keys(b).length) return send(res, 200, { plopboard: true, v: 2 });
+      if (!allow('clip')) return send(res, 429, { error: 'Too many requests. Wait a minute.' });
+      const r = await clip(b);
+      return r ? send(res, 200, r) : send(res, 400, { error: 'Bad request' });
+    }
     if (req.headers['x-plop'] !== '1' || (origin && !hosts.some(h => origin === 'http://' + h))) return send(res, 403, { error: 'Forbidden' });
     if (url === '/api/board' && req.method === 'GET') {
-      const b = await (queue = queue.catch(() => {}).then(load));
+      const b = await load();
       return send(res, 200, b.rev && b.rev === req.headers['x-plop-rev'] ? { rev: b.rev } : b);
     }
     if (url === '/api/phone' && req.method === 'GET') return send(res, 200, await door.state());
@@ -115,7 +104,10 @@ const handler = away => async (req, res) => {
       const r = await save(b.rev, b.data);
       return send(res, r.code, r.body);
     }
-    if (url === '/api/sort' && req.method === 'GET') return send(res, 200, { claude: AI && !!findClaude(), busy: !!running || fresh(kept) });
+    if (url === '/api/sort' && req.method === 'GET') {
+      const there = f => fs.access(f).then(() => true, () => false), [claude, app, helper] = await Promise.all([AI && signedIn(), claudeAppDirs().then(l => Promise.all(l.map(there))).then(l => l.some(Boolean)), there(path.join(DIR, 'helper'))]);
+      return send(res, 200, { claude, cli: AI && !!findClaude(), app, helper, busy: !!running || fresh(kept) });
+    }
     if (url === '/api/sort' && req.method === 'POST') {
       const b = await body(req), notes = typeof b?.notes === 'string' ? b.notes.trim().slice(0, 4000) : '';
       if (!notes || !/^\d{4}-\d\d-\d\d$/.test(b.today) || isNaN(new Date(b.today))) return send(res, 400, { error: 'Bad notes' });
@@ -148,6 +140,12 @@ const handler = away => async (req, res) => {
       if (!allow('open')) return send(res, 429, { error: 'Too many requests. Wait a minute.' });
       return await launch(b.url) ? send(res, 200, { ok: true }) : send(res, 503, { error: 'Could not open the app' });
     }
+    // Hands the helper to the Claude app, which shows what it is and asks before it installs anything.
+    if (url === '/api/helper' && req.method === 'POST') {
+      if (!allow('open')) return send(res, 429, { error: 'Too many requests. Wait a minute.' });
+      const file = await pack(path.join(DIR, 'Plopboard for Claude.mcpb'));
+      return await launch(file) ? send(res, 200, { ok: true }) : send(res, 503, { error: 'Could not open the app' });
+    }
     if (url === '/api/chats' && req.method === 'GET') return send(res, 200, await chats());
     send(res, 404, { error: 'Not found' });
   } catch (e) {
@@ -160,12 +158,13 @@ const handler = away => async (req, res) => {
 const server = http.createServer(handler(false)), door = phone({ dir: DIR, first: PORT + 30, handle: handler(true) });
 // The Mac app (mac/) starts this file with --app: it reads PLOP_URL, opens the browser itself, and closing its pipe stops the server.
 const ready = port => console.log(`PLOP_URL http://localhost:${port}`);
-const isPlop = async port => { try { const t = await (await fetch(`http://127.0.0.1:${port}/`, { signal: AbortSignal.timeout(2000) })).text(); return t.includes('data-local') && t.includes('<title>Plopboard</title>'); } catch { return false; } };
+// An older Plopboard may still be running after an update. The app then opens its own board beside it, on the same tasks, instead of showing the old one.
+const isPlop = async (port, same) => { try { const t = await (await fetch(`http://127.0.0.1:${port}/`, { signal: AbortSignal.timeout(2000) })).text(); return t.includes('data-local') && t.includes('<title>Plopboard</title>') && (!same || t.includes(`data-v="${VERSION}"`)); } catch { return false; } };
 let port = PORT;
 if (APP) process.stdin.resume().on('end', () => process.exit(0)).on('error', () => process.exit(0));
 server.on('error', async e => {
   if (APP && e.code === 'EADDRINUSE') {
-    if (await isPlop(port)) { ready(port); process.exit(0); }
+    if (await isPlop(port, true)) return process.stdout.write(`PLOP_URL http://localhost:${port}\n`, () => process.exit(0));
     if (port < PORT + 20) return server.listen(++port, '127.0.0.1');
   }
   console.error(e.code !== 'EADDRINUSE' ? e.message : !DEMO && await isPlop(PORT) ? `Plopboard is already running at http://localhost:${PORT}` : `Port ${PORT} is busy. Try: node server.js --port ${PORT + 1}`); process.exit(1);

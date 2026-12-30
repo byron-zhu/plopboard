@@ -9,6 +9,8 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { addresses } from '../lib/phone.js';
 import { grid } from '../lib/qr.js';
+import { claudeAppDirs } from '../lib/chats.js';
+import { findClaude } from '../lib/sort.js';
 
 const root = await fs.mkdtemp(path.join(os.tmpdir(), 'plop-'));
 const put = async (p, v) => { const f = path.join(root, p); await fs.mkdir(path.dirname(f), { recursive: true }); await fs.writeFile(f, typeof v === 'string' ? v : v.map(x => JSON.stringify(x)).join('\n') + '\n'); };
@@ -34,7 +36,8 @@ await put('codex/sessions/2026/01/02/rollout-3.jsonl', [meta('codex-sub-1', { su
 const program = async (file, js) => { await fs.writeFile(file + '.cjs', js); await fs.writeFile(file, `#!/bin/sh\nexec "${process.execPath}" "$0.cjs" "$@"\n`, { mode: 0o755 }); };
 
 // Stands in for Claude Code: repeats what it was asked, or fails on request.
-await program(fake, `let s='';process.stdin.on('data',c=>s+=c).on('end',()=>{if(s.includes('FAIL'))return process.exit(1);console.log(JSON.stringify({is_error:false,structured_output:{tasks:[{title:s,args:process.argv.slice(2)}]}}))})`);
+const AUTH = `if(process.argv[2]==='auth'){console.log(JSON.stringify({loggedIn:true,email:'someone@example.com'}));process.exit(0)}`;
+await program(fake, AUTH + `let s='';process.stdin.on('data',c=>s+=c).on('end',()=>{if(s.includes('FAIL'))return process.exit(1);console.log(JSON.stringify({is_error:false,structured_output:{tasks:[{title:s,args:process.argv.slice(2)}]}}))})`);
 
 await program(opener, `const u=process.argv[2];if(u.includes('missing-app'))process.exit(1);require('fs').appendFileSync(${JSON.stringify(opened)},u+'\\n')`);
 
@@ -68,9 +71,9 @@ test('knows which chats wait for the person, and why', async () => {
 });
 test('writes the list in the language of the chats', async () => {
   const { language } = await import('../lib/waiting.js');
-  assert.equal(language(['官网改版', '发票整理', 'Fix login']), 'Simplified Chinese'); assert.equal(language(['官網改版這個', '發票說明', 'Fix login']), 'Traditional Chinese');
+  assert.equal(language(['网球场预约', '对比两个相机', 'Fix login']), 'Simplified Chinese'); assert.equal(language(['網球場預約這個', '對比說明', 'Fix login']), 'Traditional Chinese');
   assert.equal(language(['ログインの修正', '請求書の整理']), 'Japanese'); assert.equal(language(['로그인 수정']), 'Korean');
-  assert.match(language(['Fix login', 'Arregla el pago', '官网']), /^the language most/); assert.match(language([]), /^the language most/);
+  assert.match(language(['Fix login', 'Arregla el pago', '网球']), /^the language most/); assert.match(language([]), /^the language most/);
 });
 test('reads last replies only when asked, and only those', { skip: process.platform === 'win32' }, async () => {
   const old = (await Date.now()) / 1000 - 7200, end = m => ({ type: 'event_msg', payload: { type: 'task_complete', last_agent_message: m } }), start = { type: 'event_msg', payload: { type: 'task_started' } };
@@ -120,7 +123,7 @@ test('the page cannot send data anywhere else', async () => {
   assert.ok(csp.includes(`script-src 'sha256-${createHash('sha256').update(js).digest('base64')}';`), csp);
   assert.equal((await call('/nope')).headers['content-security-policy'].includes("script-src 'none'"), true);
   assert.equal(r.headers['x-frame-options'], 'DENY'); assert.match(r.headers['permissions-policy'], /microphone=\(self\), camera=\(\)/);
-  assert.match(r.text, /<html lang="en" data-local>/);
+  assert.match(r.text, /<html lang="en" data-local data-v="\d+\.\d+\.[\w.-]+">/);
 });
 test('saves, refuses stale changes, keeps a backup', async () => {
   const save = (rev, data) => call('/api/board', { method: 'PUT', headers: me, body: JSON.stringify({ rev, data }) });
@@ -224,7 +227,7 @@ test('the simple rules split and date plain English, Chinese and Spanish', async
   assert.deepEqual(f('三天后催一下合同，一个半小时。下周一下午三点开会'), ['催一下合同|90|2026-01-10|', '下午三点开会|15|2026-01-12|']);
   assert.deepEqual(f('今天回覆客戶的退款申請 明天上午檢查登入頁面 週五之前寫完路線圖，大概半小時'), ['回覆客戶的退款申請|15|2026-01-07|', '上午檢查登入頁面|15|2026-01-08|', '寫完路線圖|30||2026-01-09']);
   assert.deepEqual(f('把会议改到后天，写周报，每周五交，订周六的机票'), ['把会议改到后天|15||', '写周报，每周五交|15||', '订周六的机票|15||']);
-  assert.deepEqual(rules('学钢琴，以后再说。续签证，很紧急', T).map(o => [o.title, o.day, o.priority].join('|')), ['学钢琴|someday|2', '续签证||1']);
+  assert.deepEqual(rules('学钢琴，以后再说。修水管，很紧急', T).map(o => [o.title, o.day, o.priority].join('|')), ['学钢琴|someday|2', '修水管||1']);
   // Spanish
   const es = s => rules(s, T, [], 'es').map(o => [o.title, o.min, o.day, o.due].join('|'));
   assert.deepEqual(es('Responder al reembolso hoy, revisar el arreglo del login mañana y terminar la hoja de ruta para el viernes, una hora más o menos'), ['Responder al reembolso|15|2026-01-07|', 'Revisar el arreglo del login|15|2026-01-08|', 'Terminar la hoja de ruta|60||2026-01-09']);
@@ -258,7 +261,7 @@ test('a phone gets in with the key from the code, and only then', async () => {
   assert.equal((await fs.stat(path.join(root, 'board/phone.json'))).mode & 0o077, 0);
   for (const l of r.links) { assert.match(l.url, new RegExp(`^http://[\\w.-]+:${port}/p/${key}$`)); assert.ok(l.qr.size > 20 && /^[\d\sMhvz-]+$/.test(l.qr.path)); }
   const away = (p, { headers = {}, method = 'GET', body } = {}) => fetch(`http://127.0.0.1:${port}${p}`, { method, headers, body }), mine = { ...me, 'x-plop-key': key };
-  const page = await away('/p/' + key), html = await page.text(); assert.equal(page.status, 200); assert.match(html, /<html lang="en" data-local data-phone>/); assert.match(html, /apple-touch-icon/);
+  const page = await away('/p/' + key), html = await page.text(); assert.equal(page.status, 200); assert.match(html, /<html lang="en" data-local data-phone data-v="\d+\.\d+\.[\w.-]+">/); assert.match(html, /apple-touch-icon/);
   const js = html.match(/<script>([\s\S]*?)<\/script>/)[1]; assert.ok(page.headers.get('content-security-policy').includes(createHash('sha256').update(js).digest('base64'))); assert.equal(page.headers.get('referrer-policy'), 'no-referrer');
   assert.equal((await away('/apple-touch-icon.png')).headers.get('content-type'), 'image/png');
   for (const p of ['/', '/p/', '/p/wrong', '/p/' + key.slice(1), '/p/' + key + 'x', '/index.html', '/p/../server.js']) { const x = await away(p); assert.equal(x.status, 404, p); assert.doesNotMatch(await x.text(), /<script|data-local/); }
@@ -296,4 +299,130 @@ test('makes codes a camera can read', () => {
   // Checked once with the reader built into macOS, then kept by its fingerprint.
   const f = t => { const m = grid(t); return (m.length - 17) / 4 + ':' + createHash('sha256').update(m.map(r => r.join('')).join('')).digest('hex').slice(0, 12); };
   assert.deepEqual(['http://192.168.0.7:4777/p/abcdefghijklmnopqrstuv', 'http://' + 'n'.repeat(63) + '.local:4777/p/abcdefghijklmnopqrstuv'].map(f), ['4:447c4f2d363a', '6:cf1bd944333f']); assert.throws(() => grid('x'.repeat(214)));
+});
+test('no placeholder is left in the words people read', async () => {
+  assert.doesNotMatch(await fs.readFile(new URL('../index.html', import.meta.url), 'utf8'), /'[^'`$\n]*\$\{[A-Z]+\}[^'`\n]*'/);
+});
+
+// Talks to the helper the way the Claude app does: one JSON message per line.
+const talk = (dir, messages, file = fileURLToPath(new URL('../helper/index.js', import.meta.url))) => new Promise((ok, no) => {
+  const p = spawn(process.execPath, [file], { env: { ...process.env, PLOP_HOME: dir }, stdio: ['pipe', 'pipe', 'inherit'] }), out = [], due = messages.filter(m => m.id !== undefined).length; let s = '';
+  p.stdout.setEncoding('utf8').on('data', d => { s += d; const l = s.split('\n'); s = l.pop(); out.push(...l.map(x => JSON.parse(x))); if (out.length >= due) p.stdin.end(); });
+  p.on('error', no).on('close', () => ok(out)); for (const m of messages) p.stdin.write(JSON.stringify({ jsonrpc: '2.0', ...m }) + '\n');
+});
+const adds = (id, args) => ({ id, method: 'tools/call', params: { name: 'add_to_plopboard', arguments: args } }), CHATLINK = 'https://claude.ai/chat/0a1b2c3d-1111-2222-3333-444455556666';
+const boardOf = async dir => JSON.parse(await fs.readFile(path.join(dir, 'board.json'), 'utf8')).data, told = r => r[0].result.content[0].text;
+
+test('the helper adds tasks and never reads the board out', async () => {
+  const dir = path.join(root, 'helped');
+  const [hi, , list, prompts] = (await talk(dir, [{ id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } }, { method: 'notifications/initialized' }, { id: 2, method: 'ping' }, { id: 3, method: 'tools/list' }, { id: 4, method: 'prompts/list' }])).sort((a, b) => a.id - b.id);
+  assert.equal(hi.result.protocolVersion, '2025-06-18'); assert.deepEqual(list.result.tools.map(t => t.name), ['add_to_plopboard']); assert.equal(prompts.result.prompts.length, 1);
+  assert.ok((await fs.stat(path.join(dir, 'helper'))).isFile());
+  const task = { title: 'Answer the venue about the date', note: 'They hold June 6 until Friday.', minutes: 10, priority: 1, due: '2027-01-08', project: 'Offsite', chat_url: CHATLINK + '?from=x', chat_title: 'Venue emails', chat_updated_at: '2026-12-01T10:00:00Z' };
+  const first = told(await talk(dir, [adds(1, { tasks: [task, { title: 'Bad link', chat_url: 'https://evil.example/chat/1', due: '2027-02-31', minutes: 9999 }, { title: '  ' }] })]));
+  assert.match(first, /^Added 2 to Plopboard/); assert.match(first, /without a chat link.*Bad link/);
+  const b = await boardOf(dir), [t, u] = b.tasks;
+  assert.deepEqual(t.links, [{ key: 'Link:' + CHATLINK, app: 'Claude', name: 'Venue emails', url: CHATLINK, cmd: '', folder: '' }]); assert.deepEqual([t.due, t.tier, t.status, t.min], ['2027-01-08', 1, 'todo', 10]);
+  assert.deepEqual([u.links, u.due, u.min], [[], '', 240]); assert.deepEqual(Object.keys(b).sort(), ['game', 'prefs', 'seen', 'tasks', 'wins']);
+  // Asked twice: nothing doubles. A deleted one stays away until its chat goes on, or the person insists.
+  assert.match(told(await talk(dir, [adds(1, { tasks: [task] })])), /Nothing new[\s\S]*already on the board/);
+  const file = path.join(dir, 'board.json'), raw = JSON.parse(await fs.readFile(file, 'utf8')), empty = () => { raw.data.tasks = []; return fs.writeFile(file, JSON.stringify(raw)); };
+  await empty(); assert.match(told(await talk(dir, [adds(1, { tasks: [task] })])), /taken off the board before/);
+  assert.match(told(await talk(dir, [adds(1, { tasks: [{ ...task, chat_updated_at: new Date(Date.now() + 6e4).toISOString() }] })])), /^Added 1/);
+  await empty(); assert.match(told(await talk(dir, [adds(1, { tasks: [task], again: true })])), /^Added 1/);
+  const bad = await talk(dir, [adds(1, {}), { id: 2, method: 'tools/call', params: { name: 'read_board' } }, { id: 3, method: 'nope' }]), by = id => bad.find(x => x.id === id);
+  assert.equal(by(1).result.isError, true); assert.equal(by(2).error.code, -32602); assert.equal(by(3).error.code, -32601);
+});
+
+test('several programs can save at the same moment', async () => {
+  const dir = path.join(root, 'both'), add = i => talk(dir, Array.from({ length: 5 }, (_, k) => adds(k + 1, { tasks: [{ title: `Task ${i}-${k}` }] })));
+  await Promise.all([0, 1, 2, 3].map(add)); assert.equal(new Set((await boardOf(dir)).tasks.map(t => t.title)).size, 20);
+  await fs.mkdir(path.join(dir, '.lock')); await fs.utimes(path.join(dir, '.lock'), 1, 1); await talk(dir, [adds(1, { tasks: [{ title: 'After a crash' }] })]); assert.equal((await boardOf(dir)).tasks.length, 21);
+});
+
+test('packs the helper and hands it to the Claude app', async () => {
+  const before = (await call('/api/sort', { headers: me })).json(); assert.deepEqual([before.app, before.helper], [true, false]);
+  assert.equal((await call('/api/helper', { method: 'POST' })).code, 403);
+  assert.equal((await call('/api/helper', { method: 'POST', headers: me })).code, 200);
+  const file = path.join(root, 'board', 'Plopboard for Claude.mcpb'); assert.equal((await fs.readFile(opened, 'utf8')).trim().split('\n').pop(), file);
+  // Unpack it by its own index and start what is inside, from a folder of its own.
+  const z = await fs.readFile(file), end = z.lastIndexOf(Buffer.from('PK\x05\x06')), out = path.join(root, 'unpacked'); let at = z.readUInt32LE(end + 16);
+  for (let i = z.readUInt16LE(end + 10); i--;) { const n = z.readUInt16LE(at + 28), size = z.readUInt32LE(at + 24), from = z.readUInt32LE(at + 42) + 30 + n, f = path.join(out, z.toString('utf8', at + 46, at + 46 + n)); await fs.mkdir(path.dirname(f), { recursive: true }); await fs.writeFile(f, z.subarray(from, from + size)); at += 46 + n; }
+  const m = JSON.parse(await fs.readFile(path.join(out, 'manifest.json'), 'utf8')); assert.equal(m.version, JSON.parse(await fs.readFile(new URL('../package.json', import.meta.url), 'utf8')).version);
+  assert.match(told(await talk(path.join(root, 'board2'), [adds(1, { tasks: [{ title: 'From the packed one' }] })], path.join(out, m.server.entry_point))), /^Added 1/);
+});
+
+test('knows whether Claude Code is signed in, and keeps only the yes or no', async () => {
+  const r = (await call('/api/sort', { headers: me })).json(); assert.equal(r.claude, true); assert.ok(!JSON.stringify(r).includes('example.com'));
+  const other = path.join(root, 'fake-out'), ask = bin => new Promise(ok => { const p = spawn(process.execPath, ['--input-type=module', '-e', `import(${JSON.stringify(new URL('../lib/sort.js', import.meta.url).href)}).then(async m=>console.log(await m.signedIn(${JSON.stringify(bin)})))`], { env }); let s = ''; p.stdout.on('data', d => s += d); p.on('close', () => ok(s.trim())); });
+  await program(other, `console.log(JSON.stringify({loggedIn:false}));process.exit(1)`); assert.equal(await ask(other), 'false');
+  await program(other, `process.exit(1)`); assert.equal(await ask(other), 'true');
+});
+
+test('the page never shows samples when it is opened as a file', async () => {
+  const html = await fs.readFile(new URL('../index.html', import.meta.url), 'utf8'), at = html.slice(html.indexOf('async function start()'));
+  assert.ok(at.indexOf("location.protocol==='file:'") > 0 && at.indexOf("location.protocol==='file:'") < at.indexOf('sample()'));
+});
+
+test('puts different spellings of one project together, and keeps real projects apart', async () => {
+  const html = await fs.readFile(new URL('../index.html', import.meta.url), 'utf8'), kin = new Function(html.match(/^const flat=.*$/m)[0] + 'return kin')();
+  for (const [a, b] of [['Web shop', 'web-shop'], ['Shop', 'Shop app'], ['OAK', 'OAK木工坊']]) assert.ok(kin(a, b), a + ' and ' + b);
+  for (const [a, b] of [['Shop', 'Shopping'], ['Home', 'Home office'], ['Client A', 'Client B'], ['Client', 'Client A']]) assert.ok(!kin(a, b), a + ' and ' + b);
+});
+
+test('a project name the person chose wins, and later tasks with the old name follow it', async () => {
+  const html = await fs.readFile(new URL('../index.html', import.meta.url), 'utf8'), at = html.indexOf('const flat='), code = html.slice(at, html.indexOf('\n\n', at));
+  const show = (tasks, prefs = {}) => new Function('tasks', 'prefs', 'lines', code + ';return tasks.map(t=>home(t.line))')(tasks.map(line => ({ line })), prefs, () => []);
+  assert.deepEqual(show(['Shop', 'Shop app', 'my-folder']), ['Shop', 'Shop', 'my-folder']);
+  assert.deepEqual(show(['Shop', 'Shop app', 'my-folder', 'My folder'], { names: { myfolder: 'Shop' } }), ['Shop', 'Shop', 'Shop', 'Shop']);
+  assert.deepEqual(show(['Shop', 'Shop app'], { names: { shopapp: 'Shop app' } }), ['Shop', 'Shop app']);
+  assert.deepEqual(show(['constructor', '']), ['constructor', '']);
+});
+
+test('the browser button can add a chat and take it back, and learns nothing', async () => {
+  const { BUTTON } = await import('../lib/clip.js'), manifest = JSON.parse(await fs.readFile(new URL('../button/manifest.json', import.meta.url), 'utf8'));
+  // The id Chrome gives the button comes from its key, and only that id is let in.
+  assert.equal(BUTTON, 'chrome-extension://' + createHash('sha256').update(Buffer.from(manifest.key, 'base64')).digest('hex').slice(0, 32).replace(/./g, c => 'abcdefghijklmnop'[parseInt(c, 16)]));
+  assert.deepEqual([manifest.permissions, manifest.host_permissions], [['activeTab'], ['http://localhost/*']]);
+  const from = { ...me, origin: BUTTON }, clip = (b, headers = from) => call('/api/clip', { method: 'POST', headers, body: JSON.stringify(b) });
+  const board = async () => (await call('/api/board', { headers: me })).json().data, link = 'https://chatgpt.com/c/68e1aaaa-1111-8322-b111-0123456789ab', before = (await board())?.tasks.length || 0;
+  for (const headers of [{ origin: BUTTON }, me, { ...me, origin: 'https://chatgpt.com' }, { ...me, origin: 'chrome-extension://' + 'a'.repeat(32) }]) assert.notEqual((await clip({}, headers)).code, 200);
+  for (const p of ['/api/board', '/api/chats', '/api/sort', '/api/phone']) assert.equal((await call(p, { headers: from })).code, 403);
+  assert.deepEqual((await clip({})).json(), { plopboard: true, v: 2 });
+  for (const url of ['https://evil.example/c/68e1aaaa-1111-8322-b111-0123456789ab', 'https://chatgpt.com.evil.example/c/68e1aaaa-1111-8322-b111-0123456789ab', 'javascript:alert(1)', 'https://chatgpt.com/', 7, null]) assert.equal((await clip({ url, title: 'x' })).code, 400);
+  const { id } = (await clip({ url: link + '?x=1#y', title: '  Spring \n trip ' })).json(), t = (await board()).tasks.at(-1);
+  assert.deepEqual([t.id, t.title, t.status, t.links], [id, 'Spring trip', 'todo', [{ key: 'Link:' + link, app: 'ChatGPT', name: 'Spring trip', url: link, cmd: '', folder: '' }]]);
+  assert.deepEqual((await clip({ url: link.replace('/c/', '/g/g-p-1234-trips/c/'), title: 'Again' })).json(), { there: true });
+  assert.equal((await clip({ id, title: 'Book the trip' })).code, 200); assert.equal((await board()).tasks.at(-1).title, 'Book the trip');
+  assert.equal((await clip({ id: 'someone-elses', undo: true })).code, 400); assert.equal((await clip({ id, title: ' ' })).code, 400);
+  assert.equal((await clip({ id, undo: true })).code, 200); const b = await board(); assert.equal(b.tasks.length, before); assert.equal(b.seen['Link:' + link], undefined);
+  assert.equal((await clip({ id, title: 'Back' })).code, 400);
+});
+
+test('a chat from the browser button goes to the project its title names', async () => {
+  const { places, guess } = await import('../lib/clip.js'), line = f => fs.readFile(new URL(f, import.meta.url), 'utf8').then(t => t.match(/^const flat=.*$/m)[0]);
+  assert.equal(await line('../lib/clip.js'), await line('../index.html')); const g = f => fs.readFile(new URL(f, import.meta.url), 'utf8').then(t => t.match(/^const guess=.*$/m)[0]); assert.equal(await g('../lib/clip.js'), await g('../index.html'));
+  const to = places({ tasks: ['OAK', 'OAK木工坊', '星星LAB', 'Web shop', 'my-folder', '钢琴', 'C++'].map(l => ({ line: l })), prefs: { names: { myfolder: 'Side project' } } });
+  for (const [t, want] of [['星星LAB 每周拍一张照', '星星LAB'], ['Oak 桌子打磨', 'OAK'], ['给OAK写信', 'OAK'], ['OAK木工坊的海报', 'OAK'], ['Oakland trip', ''], ['Fix the web-shop checkout', 'Web shop'], ['webshop ideas', 'Web shop'], ['my folder cleanup', 'Side project'], ['Learn C++ basics', 'C++'], ['换掉客厅的灯泡 LED', ''], ['钢琴调音预约', '钢琴'], ['', '']]) assert.equal(guess(t, to), want, t);
+  const from = { ...me, origin: (await import('../lib/clip.js')).BUTTON }, clip = b => call('/api/clip', { method: 'POST', headers: from, body: JSON.stringify(b) }), get = async () => (await call('/api/board', { headers: me })).json();
+  const { rev, data } = await get(), seed = { ...(data || {}), tasks: [...(data?.tasks || []), { id: 'secret', title: 'SECRET TASK', line: 'Garden', status: 'todo', links: [] }] };
+  assert.equal((await call('/api/board', { method: 'PUT', headers: me, body: JSON.stringify({ rev, data: seed }) })).code, 200);
+  const last = async () => (await get()).data.tasks.at(-1), url = 'https://chatgpt.com/c/68e1cccc-1111-8322-b111-0123456789ab';
+  const r = await clip({ url, title: 'Something new' }), { id, project, projects } = r.json(); assert.equal(project, ''); assert.ok(projects.includes('Garden')); assert.doesNotMatch(r.text, /SECRET/);
+  assert.equal((await clip({ id, title: 'Water the garden' })).json().project, 'Garden'); assert.equal((await last()).line, 'Garden');
+  assert.equal((await clip({ id, project: '' })).code, 200); await clip({ id, title: 'Garden again' }); assert.equal((await last()).line, '');
+  await clip({ id, project: ' garden ' }); assert.equal((await last()).line, 'Garden'); assert.deepEqual((await clip({ id, project: 'Made up' })).json().projects.includes('Made up'), true); assert.equal((await last()).line, 'Made up'); assert.equal((await get()).data.prefs.names.madeup, 'Made up'); await clip({ id, project: 'Garden' }); assert.equal((await last()).line, 'Garden'); await clip({ id, undo: true });
+  assert.equal((await clip({ url: 'https://chatgpt.com/g/g-p-68aabbcc-garden/c/68e1dddd-1111-8322-b111-0123456789ab', title: 'Roses' })).json().project, 'Garden');
+});
+
+test('looks in the places Windows uses', async () => {
+  const at = path.join(root, 'win'), L = path.join(at, 'AppData/Local'), R = path.join(at, 'AppData/Roaming'), put = async f => { await fs.mkdir(path.dirname(f), { recursive: true }); await fs.writeFile(f, '', { mode: 0o755 }); return f; };
+  assert.deepEqual(await claudeAppDirs('win32', {}, at), [path.join(R, 'Claude')]);
+  await fs.mkdir(path.join(L, 'Packages/Claude_abc123'), { recursive: true }); await fs.mkdir(path.join(L, 'Packages/Other_1'), { recursive: true });
+  assert.deepEqual(await claudeAppDirs('win32', { APPDATA: R, LOCALAPPDATA: L }, at), [path.join(R, 'Claude'), path.join(L, 'Packages/Claude_abc123/LocalCache/Roaming/Claude')]);
+  assert.equal(findClaude(true, { Path: '' }, at), ''); await put(path.join(R, 'npm/claude.cmd')); assert.equal(findClaude(true, {}, at), '');
+  const npm = await put(path.join(R, 'npm/node_modules/@anthropic-ai/claude-code/bin/claude.exe')); assert.equal(findClaude(true, {}, at), npm);
+  const own = await put(path.join(at, '.local/bin/claude.exe')); assert.equal(findClaude(true, {}, at), own);
+  const a = (address, internal = false) => [{ address, internal, family: 'IPv4' }];
+  assert.deepEqual(addresses({ 'Ethernet 2': a('10.1.1.4'), 'vEthernet (WSL)': a('172.20.0.1'), 'VMware Network Adapter VMnet8': a('192.168.5.1'), 'Wi-Fi': a('192.168.1.9') }), ['192.168.1.9', '10.1.1.4']);
 });

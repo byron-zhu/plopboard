@@ -1,0 +1,11 @@
+name: Feedback or question
+description: How it felt to use, what confused you, or anything you want to ask
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: One sentence is plenty. Issues are public, so please leave out anything private.
+  - type: textarea
+    id: say
+    attributes: { label: "What would you like to say or ask?" }
+    validations: { required: true }

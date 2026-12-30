@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Plopboard",
+  "version": "0.1.0",
+  "description": "Puts the ChatGPT or Claude chat you are looking at on your Plopboard. Title and link only.",
+  "author": "Byron Zhu",
+  "homepage_url": "https://github.com/byron-zhu/plopboard",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArIW8qPXlQxkOXCbWgFAYoyUDfNJtfxNYfAWxZeL5TzWNsT67yaTNK4VyDHEcnObTzCbGu6mef3+G5fzX6nD5so5TmpDFeYlSlrNeuEI7mPG+3SwqcNXnBYgbyllVlhT1zLP6wP5zMmgkUyXNcXf3oeqnOaCSL9Wy+lXb2nTZo+R7AgJpMWEbUQhf1ORNGqxILYNG0UTYRZnUknVumgb5tl6f7WDTQt6AgII8LD1upvSlna7ArLjLKy4ooBIapP5Vgl5AQ2bYqRBLvZFRUwkQb0ZxlLL4ENdPpq41pyyJLCqyWae+gDZFFdCVuQxFqoy9TGoXopUkh+DuknlqU4G/fwIDAQAB",
+  "minimum_chrome_version": "120",
+  "permissions": ["activeTab"],
+  "host_permissions": ["http://localhost/*"],
+  "action": { "default_title": "Put this chat on Plopboard", "default_popup": "popup.html" },
+  "icons": { "16": "icon-16.png", "32": "icon-32.png", "48": "icon-48.png", "128": "icon-128.png" }
+}

@@ -1,6 +1,6 @@
 {
   "name": "plopboard",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "private": true,
   "description": "The happy little to-do board. Say what is on your mind, watch it plop in, and open the Claude or Codex chat behind it.",
   "license": "MIT",
@@ -11,7 +11,7 @@
   "keywords": ["todo", "tasks", "claude", "claude-code", "codex", "local-first", "dictation"],
   "type": "module",
   "bin": { "plopboard": "server.js" },
-  "files": ["server.js", "lib", "index.html", "web/apple-touch-icon.png", "README.md", "LICENSE"],
+  "files": ["server.js", "lib", "index.html", "helper", "web/apple-touch-icon.png", "web/icon.png", "README.md", "LICENSE"],
   "engines": { "node": ">=22.13" },
   "scripts": { "start": "node server.js", "test": "node --test", "build:web": "node web/build.js" }
 }

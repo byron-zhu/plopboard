@@ -1,8 +1,11 @@
 name: Idea
-description: Something that would make Plopboard nicer
+description: Something new that would make Plopboard nicer
 labels: [enhancement]
 body:
   - type: textarea
     id: idea
     attributes: { label: "What would you like, and when would you use it?" }
     validations: { required: true }
+  - type: textarea
+    id: now
+    attributes: { label: "How do you do it today?", description: Optional. It helps to see what the idea would replace. }

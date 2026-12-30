@@ -1,17 +1,28 @@
 name: Something is broken
-description: Tell us what went wrong
+description: It does not start, looks wrong, or does the wrong thing
 labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: Issues are public. Please cover task names and chat titles in screenshots if they are private.
+      value: Issues are public. Please cover task names and chat titles in screenshots if they are private, and never paste the link or code from **Use on your phone**.
   - type: textarea
     id: what
-    attributes: { label: "What happened, and what did you expect?" }
+    attributes: { label: "What happened, and what did you expect?", description: You can drop a screenshot in here. }
     validations: { required: true }
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen?
+      options: [Mac app, In the browser (web version), On a phone or tablet, From the source]
+    validations: { required: true }
+  - type: dropdown
+    id: part
+    attributes:
+      label: What were you doing?
+      options: [Installing or starting it, Letting Claude write the list, Finding or opening a chat, Adding a task by voice or typing, Using it on a phone, Using the button for Chrome, Something else]
   - type: input
     id: setup
-    attributes: { label: Your setup, placeholder: "macOS 15, Chrome, Mac app" }
+    attributes: { label: Your setup, description: "Plopboard version, macOS version and browser. The version is at the bottom of the board.", placeholder: "Plopboard 0.1.5, macOS 15.5, Chrome" }
   - type: textarea
     id: steps
-    attributes: { label: "How can we see it too?" }
+    attributes: { label: "How can we see it too?", placeholder: "1. Open Your chats\n2. ..." }

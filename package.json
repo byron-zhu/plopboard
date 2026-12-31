@@ -1,6 +1,6 @@
 {
   "name": "plopboard",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "private": true,
   "description": "The happy little to-do board. Say what is on your mind, watch it plop in, and open the Claude or Codex chat behind it.",
   "license": "MIT",

@@ -2,7 +2,7 @@
 <html lang="en" data-web>
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ST1GwtyRD+hbtdkpt/DOioJH08CY5mdjPIX68PJmujI='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EUF0SzmT2H69LeGZhfK93R7MzZz+psTUC6puGnTvygc='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Plopboard: the happy to-do board for your Claude and Codex chats</title>
 <meta name="description" content="Say what is on your mind, watch it plop in, and jump back to the exact Claude or Codex chat behind each task. Free, open source and on your own computer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -420,18 +420,28 @@ const bud=(i,w)=>{const[,b,k,y,z,h]=BUDS[i];return`<svg class="pal" viewBox="-50
 const mini=(t,w,happy)=>pal(...look(t),hash(t.id),w,happy);
 const size=(t,a,b,k)=>Math.round(Math.min(b,Math.max(a,k*Math.sqrt(est(t)))));
 const pile=a=>`<span class="pile">${a.slice(0,6).map(t=>mini(t,size(t,20,34,4.4))).join('')}</span>`;
-const pit=new Map(),calm=matchMedia('(prefers-reduced-motion:reduce)');let raf=0,H0=0,W0=0,held=null,was=null,spin=0,lean=0;
+const pit=new Map(),calm=matchMedia('(prefers-reduced-motion:reduce)');let raf=0,H0=0,W0=0,held=null,was=null,spin=0,lean=0,to=[0,0],jam=0;
+/* The one you drag pushes the others. No room below: slide aside. A wall beside: pop up over the top. Nobody gets stuck in a corner. When a whole row is wedged (jam), the dragged one gives way a little. */
+const lim=(v,a,b=a)=>Math.max(-a,Math.min(b,v));
+function shove(h,u){
+  const R=(h.r+u.r)*.965,dx=u.x-h.x||.01,dy=u.y-h.y,d=Math.hypot(dx,dy);if(d>=R)return;
+  const s=dx<0?-1:1,low=H0-u.r*.965-h.y<R,side=h.x+s*Math.sqrt(Math.max(0,R*R-dy*dy)),wall=side<u.r||side>W0-u.r,top=h.y-Math.sqrt(Math.max(0,R*R-dx*dx)),give=lim((jam-14)/40,0,.8);u.hit=1;if(give){h.x-=dx/d*(R-d)*give;h.y-=dy/d*(R-d)*give}
+  if(wall&&(low||dy<=0)){if(top>=u.r)u.y-=Math.min(5,u.y-top);else u.x-=s*5}
+  else if(low&&dy>0)u.x+=lim(side-u.x,5);
+  else{const m=Math.min(5,R-d)/d;u.x+=dx*m;u.y+=dy*m}
+}
 function step(){
-  const a=[...pit.values()].filter(b=>b.wait--<=0);let mv=0;
-  for(const b of a){if(b===held)continue;const x=b.x,y=b.y,vx=(b.x-b.px)*.988+lean*.085,vy=(b.y-b.py)*.984+.085;b.px=x;b.py=y;b.x+=vx;b.y+=vy}
+  let tight=0;  const a=[...pit.values()].filter(b=>b.wait--<=0);let mv=0;
+  for(const b of a){const x=b.x,y=b.y;if(b===held){const X=to[0]-x,Y=to[1]-y,m=Math.min(.45*(1-lim((jam-14)/40,0,.8)),30/(Math.hypot(X,Y)||1));b.px=x;b.py=y;b.x+=X*m;b.y+=Y*m;continue}const vx=lim((x-b.px)*.988+lean*.085,9),vy=lim((y-b.py)*.984+.085,6.5,9);b.px=x;b.py=y;b.x+=vx;b.y+=vy}
   for(let k=0;k<6;k++){
-    for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const p=a[i],q=a[j],dx=q.x-p.x||.01,dy=q.y-p.y,d=Math.hypot(dx,dy)||.01,o=(p.r+q.r)*.965-d;if(o>0){if(!k){const hit=((p.x-p.px-q.x+q.px)*dx+(p.y-p.py-q.y+q.py)*dy)/d;if(hit>1.1)plop(p.r<q.r?p:q,hit*.7)}let w=q.r*q.r/(p.r*p.r+q.r*q.r);if(p===held)w=0;if(q===held)w=1;const ux=dx/d*o,uy=dy/d*o;p.x-=ux*w;p.y-=uy*w;q.x+=ux*(1-w);q.y+=uy*(1-w)}}
+    for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const p=a[i],q=a[j],dx=q.x-p.x||.01,dy=q.y-p.y,d=Math.hypot(dx,dy)||.01,o=(p.r+q.r)*.965-d;if(o>0){if(k>4)tight=Math.max(tight,o);if(!k){const hit=((p.x-p.px-q.x+q.px)*dx+(p.y-p.py-q.y+q.py)*dy)/d;if(hit>1.1)plop(p.r<q.r?p:q,hit*.7)}if(p===held||q===held){shove(held,p===held?q:p);continue}const w=q.r*q.r/(p.r*p.r+q.r*q.r),ux=dx/d*o,uy=dy/d*o;p.x-=ux*w;p.y-=uy*w;q.x+=ux*(1-w);q.y+=uy*(1-w)}}
     for(const b of a){
       if(b.x<b.r){const v=b.x-b.px;b.x=b.r;if(v<0)b.px=b.x+v*.45}else if(b.x>W0-b.r){const v=b.x-b.px;b.x=W0-b.r;if(v>0)b.px=b.x+v*.45}
       if(b.y<b.r&&b.y<b.py){b.y=b.r;b.py=b.r}const f=H0-b.r*.965;if(b.y>f){const v=b.y-b.py;if(v>.8)plop(b,v);b.y=f;b.py=v>.75?f+v*.42:f;b.px+=(b.x-b.px)*.012}
     }
   }
-  for(const b of a){const d=b.x-b.px;b.a+=d/b.r*57;mv=Math.max(mv,Math.abs(d)+Math.abs(b.y-b.py))}
+  jam=held?lim(jam+(tight>1.5?1:-1),0,60):0;
+  for(const b of a){if(b.hit){b.hit=0;b.px=b.x-lim(b.x-b.px,5);b.py=b.y-lim(b.y-b.py,3.5,5)}const d=b.x-b.px;b.a+=d/b.r*57;mv=Math.max(mv,Math.abs(d)+Math.abs(b.y-b.py))}
   return a.length<pit.size?9:mv;
 }
 const put=()=>{for(const b of pit.values()){b.el.style.opacity=Math.max(0,Math.min(1,-b.wait/45)).toFixed(2);b.el.style.transform=`translate(${(b.x-b.r).toFixed(1)}px,${(b.y-b.r).toFixed(1)}px)`;const q=`rotate(${(Math.sin(b.a/57)*14).toFixed(1)})`;b.fc.setAttribute('transform',q);if(b.tag){const w=b.tag.offsetWidth;b.tag.style.transform=`translate(${Math.max(0,Math.min(W0-w,b.x-w/2)).toFixed(1)}px,${Math.max(0,b.y-b.r-38).toFixed(1)}px)`}b.bd.setAttribute('transform',b.up?q:`rotate(${b.a.toFixed(1)})`)}};
@@ -458,7 +468,7 @@ function drop(S){
   for(const t of S.today)K.push([t,0,size(t,big?40:30,big?57:42,big?11:8.2)]);
   for(const t of S.did.slice(-3))K.push([t,1,big?40:28]);
   for(const t of S.days.slice(1).filter(x=>x.d<=E).flatMap(x=>x.L).slice(0,Math.max(big?4:2,(big?12:8)-K.length)))K.push([t,2,size(t,big?28:22,big?42:30,big?8:6)]);
-  const own=score().own,C=[0,0,0,0,0,0,0,0],pals=[...Array(own).keys()].filter(i=>!guests.has(i)).reverse().slice(0,Math.max(big?4:3,(big?14:9)-K.length));for(const[t]of K)C[look(t)[0]]++;
+  const own=score().own,C=[0,0,0,0,0,0,0,0],pals=[...Array(own).keys()].filter(i=>!guests.has(i)).reverse();for(const[t]of K)C[look(t)[0]]++;
   for(const i of pals)K.push([{id:'bud'+i,title:'',bud:i},3,(big?33:25)+i*5%7]);
   /* Everyone here is a task or a friend you earned. Only an empty board gets a few extras for company. */
   if(!K.length)for(let i=0;i<(big?7:5);i++){const t={id:'pal'+i,title:''},c=C.indexOf(Math.min(...C));C[c]++;lk.set(t.id,[c,hash(t.id+'s')%11]);K.push([t,3,(big?27:21)+i*5%9])}
@@ -466,10 +476,10 @@ function drop(S){
   const room=H0-(big?142:124),tall=K.reduce((a,k)=>a+k[2]**2,0)*3.14/(W*.72),fit=tall>room?Math.max(.5,Math.floor(Math.sqrt(room/tall)*20)/20):1;if(fit<1)for(const k of K)k[2]=Math.max(big?18:13,Math.round(k[2]*fit));
   const ids=new Set(K.map(k=>k[0].id));let ch=re;
   for(const[id,b]of pit)if(!ids.has(id)){pit.delete(id);b.tag?.remove();b.el.classList.add('pop');setTimeout(()=>b.el.remove(),300);ch=1}
-  const fresh=!pit.size;let born=0;
+  const fresh=!pit.size;let born=0,q=0;
   K.forEach(([t,s,r],i)=>{
     let b=pit.get(t.id);
-    if(!b){const e=document.createElement('button');e.type='button';e.className='blob';e.tabIndex=-1;el.append(e);const x=r+(W-2*r)*((i*.382+.21)%1);b={el:e,x,y:r,a:(i*67)%360,wait:fresh?i*17:0};const g=arrive.indexOf(t.bud);if(g>=0){b.x=W/2+(g%2?1:-1)*g*30;b.a=0;b.wait=g?g*60:-60;e.style.zIndex=2;b.big=1}b.px=b.x-(g<0?(i%2?-1:1)*(.5+i%3*.4):0);b.py=b.y;pit.set(t.id,b);ch=born=1}
+    if(!b){const e=document.createElement('button');e.type='button';e.className='blob';e.tabIndex=-1;el.append(e);const x=r+(W-2*r)*((i*.382+.21)%1);b={el:e,x,y:r,a:(i*67)%360,wait:(fresh?i:q++)*17};const g=arrive.indexOf(t.bud);if(g>=0){b.x=W/2+(g%2?1:-1)*g*30;b.a=0;b.wait=g?g*60:-60;e.style.zIndex=2;b.big=1}b.px=b.x-(g<0?(i%2?-1:1)*(.5+i%3*.4):0);b.py=b.y;pit.set(t.id,b);ch=born=1}
     const key=[s===1,r,look(t)].join();
     if(b.key!==key){const nu=b.key&&s===1&&!b.ok;b.key=key;b.ok=s===1;b.r=r;b.up=t.bud>=0;b.el.innerHTML=b.up?bud(t.bud):pal(...look(t),hash(t.id),0,s===1);b.bd=b.el.querySelector('.bd');b.fc=b.el.querySelector('.fc');b.el.style.width=b.el.style.height=2*r+'px';if(b.big){b.big=0;b.el.firstElementChild.animate([{scale:2.1},{scale:1}],{duration:620,easing:'ease-in'})}if(nu)hop(b,6.5);ch=1}
     b.t=s===3?null:t;b.pet=t.bud;if(t.bud>=0)b.el.title=BUDS[t.bud][0];if(b.t){b.el.dataset.id=t.id;b.el.title=`${t.title}, ${dur(est(t))}`}
@@ -477,14 +487,13 @@ function drop(S){
   [...pit.values()].sort((a,b)=>a.r-b.r).forEach((b,i,l)=>b.hz=PENT[Math.round(i*9/Math.max(1,l.length-1))]);
   if(born)noisy(fresh?5200:2600);if(ch){put();run()}
 }
-let from=null,slid=false,heard=false;
+let from=null,slid=false;
 const at=e=>{const r=$('pit').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 $('pit').addEventListener('pointerdown',e=>{slid=false;const el=e.target.closest('.blob');if(!el||e.pointerType!=='mouse'||e.button)return;for(const b of pit.values())if(b.el===el)from=[b,...at(e)]});
-addEventListener('pointermove',e=>{if(!from)return;const[x,y]=at(e),b=from[0];if(!held&&Math.hypot(x-from[1],y-from[2])<6)return;if(!held){held=b;slid=true;run()}b.px=b.x;b.py=b.y;b.x=Math.max(b.r,Math.min(W0-b.r,x));b.y=Math.max(b.r,Math.min(H0-b.r,y))});
-addEventListener('pointerup',()=>{if(held){const b=held,c=v=>Math.max(-5,Math.min(5,v));b.px=b.x-c(b.x-b.px);b.py=b.y-c(b.y-b.py);held=null;noisy(2600);run()}from=null});
+addEventListener('pointermove',e=>{if(!from)return;const[x,y]=at(e),b=from[0];if(!held&&Math.hypot(x-from[1],y-from[2])<6)return;if(held&&!e.buttons)return letGo();to=[Math.max(b.r,Math.min(W0-b.r,x)),Math.max(b.r,Math.min(H0-b.r,y))];if(!held){held=b;slid=true;run()}else if(calm.matches)run()});
+const letGo=()=>{if(held){const b=held;b.px=b.x-lim(b.x-b.px,5);b.py=b.y-lim(b.y-b.py,5);held=null;noisy(2600);run()}from=null};for(const k of['pointerup','pointercancel'])addEventListener(k,letGo);
 $('pit').addEventListener('click',e=>{const el=e.target.closest('.blob');if(slid){e.stopPropagation();e.preventDefault();slid=false;return}if(el?.dataset.id)return;for(const b of pit.values())if(b.el===el&&b.pet>=0)return hello(b);if(calm.matches)return;
-  if(!heard&&!mute){heard=true;let i=0;for(const b of pit.values()){b.y=b.py=b.r;b.px=b.x+(i%2?.6:-.6);b.wait=i++*14}noisy(5200)}
-  else{for(const b of pit.values())hop(b,2.6+Math.random()*2.6);noisy()}run()});
+  for(const b of pit.values())hop(b,2.6+Math.random()*2.6);noisy();run()});
 let rub=null;
 $('pit').addEventListener('pointerdown',e=>{rub=e.pointerType==='mouse'?null:[...at(e),0]});
 $('pit').addEventListener('pointermove',e=>{
@@ -510,7 +519,7 @@ addEventListener('click',wake,true);addEventListener('pointerup',wake,true);
 let loud=0,lastP=0;const noisy=(ms=3000)=>{if(!calm.matches&&!document.hidden)loud=Math.max(loud,performance.now()+ms)};
 const PENT=[1319,1175,1047,880,784,659,587,523,440,392];
 function plop(b,v){
-  const n=performance.now();if(mute||n>loud||ac?.state!=='running'||n-lastP<42||n-(b.pt||0)<150)return;lastP=b.pt=n;heard=true;
+  const n=performance.now();if(mute||n>loud||ac?.state!=='running'||n-lastP<42||n-(b.pt||0)<150)return;lastP=b.pt=n;
   const t=ac.currentTime,hz=b.hz||659,g=Math.min(.085,.018+v*.016),o=ac.createOscillator(),e=ac.createGain();
   o.frequency.setValueAtTime(hz*.62,t);o.frequency.exponentialRampToValueAtTime(hz*1.12,t+.055);
   e.gain.setValueAtTime(.0001,t);e.gain.exponentialRampToValueAtTime(g,t+.008);e.gain.exponentialRampToValueAtTime(.0001,t+.15);
